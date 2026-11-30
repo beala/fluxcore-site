@@ -59,14 +59,14 @@ code{color:var(--hi)}
 <section class="section" aria-labelledby="changes"><h2 id="changes"><span class="slash" aria-hidden="true">/</span>Features in flux</h2>
 <div class="feature">
 <p><strong>Special LR2021 features.</strong> I learned a lot reverse engineering the LR2021, so nodes with this chip get special treatment. <a href="https://github.com/beala/lr2021-re">The research ↗</a></p>
-<p><strong>Eavesdrop on the other network.</strong> <span class="tag">LR2021 only</span> Type <code>mt on</code> to scan both frequencies. A custom PRAM patch does this entirely in the LoRa chip, so the MCU can rest. 😴 <a href="/docs/#meshtastic">Meshtastic</a></p>
+<p><strong>Read the messages that didn’t make it.</strong> A packet with a few bad bits fails its checksum and MeshCore throws it away. Type <code>dmg on</code> and fluxcore reads what survived anyway, into its own channel, with ▒▒▒▒ where text was lost. If only one piece is bad, it flips bits until the check code matches and fixes it. <a href="/docs/#damaged">Damaged packets</a></p>
 <p><strong>Weather stations.</strong> <span class="tag">LR2021 only</span> Type <code>wx on</code> and readings from nearby Ecowitt, Ambient, La Crosse and ThermoPro sensors show up in their own channel. Even your neighbor’s. Browse and filter them all in the <a href="/app/">app</a>. <a href="/docs/#weather">Weather</a></p>
 <p><strong>Planes overhead.</strong> <span class="tag">LR2021 only</span> Type <code>air on</code> to listen for ADS-B on 978 and 1090&nbsp;MHz. Every 10 minutes you get a list of the planes nearby, with their tail number or flight, altitude and how far away they are. Or watch them live on a map in the <a href="/app/">app</a>, over Bluetooth. <a href="/docs/#aircraft">Aircraft</a></p>
 <p><strong>Time-of-flight ranging.</strong> <span class="tag">LR2021 only</span> Find the distance between two nodes without GPS. <a href="/docs/#find-me">Find me</a></p>
 <p><strong>Share a key between radios.</strong> Normally two radios with the same key break DMs, but fluxcore detects when it hears its clone and asks if it should take over as the primary. <a href="/docs/#clone-takeover">Takeover</a></p>
 <p><strong>Little things that bugged me.</strong> Messages that don’t make it out get sent once more. Plugging a radio in to charge doesn’t turn it on anymore (on most boards). The buzzer, vibration and LEDs each get their own off switch. And you can type commands like <code>/path</code> right in a chat. <a href="/docs/#differences">The rest</a></p>
 </div>
-<p class="note">Also: packet parser fixes, improved key generation, radio diagnostics, and opt-in experimental encryption. <a href="/docs/#differences">All the changes.</a></p>
+<p class="note">Also: listening in on Meshtastic (LR2021), packet parser fixes, improved key generation, radio diagnostics, and opt-in experimental encryption. <a href="/docs/#differences">All the changes.</a></p>
 </section>
 <div class="closing"><p>Got an idea? Found something broken?</p><a href="https://github.com/beala/MeshCore">The code is here. ↗</a></div>
 <footer><span>fluxcore / independent MeshCore fork</span><a href="/docs/">Documentation</a><span class="credit">A project from AB Labs LLC and Unmatched Designs</span></footer>
