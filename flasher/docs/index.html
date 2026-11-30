@@ -71,6 +71,7 @@
     <a href="#airport-weather">Airport weather</a>
     <a href="#meters">Utility meters</a>
     <a href="#damaged">Damaged packets</a>
+    <a href="#fingerprints">Radio fingerprints</a>
     <a href="#clone-takeover">One key, several radios</a>
     <a href="#car-repeater">Car repeater</a>
     <a href="#flood-retry">Flood retry</a>
@@ -235,6 +236,10 @@
       <span class="branch">beala/fix-lr2021-rx-boost-status</span></li>
     <li><strong>SIMO power supply (X1 and AB Labs XIAO).</strong> The radio runs from its built-in DC-DC converter, which uses less current.
       <span class="branch">beala/lr2021-simo-flag, beala/x1-simo</span></li>
+    <li><strong>Radio fingerprints.</strong> The radio measures how far off frequency each packet's sender is, and
+      keeps a table of the radios around it by that fingerprint, telling apart radios that share an ID (see
+      <a href="#fingerprints">below</a>).
+      <span class="branch">beala/main</span></li>
     <li><strong>Radio diagnostics.</strong> The two commands below, plus transmit fault logging in debug builds.
       <span class="branch">beala/lr2021-tx-fault-log, beala/lr2021-rx-gain-step, beala/lr2021-diagnostics</span></li>
   </ul>
@@ -874,6 +879,63 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   <p>On the bench, near the edge of range, 6 in 10 pieces of damaged packets came through. Full write-up:
     <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/damaged_packets.md">docs/damaged_packets.md</a>.</p>
 
+  <h2 id="fingerprints">Telling radios apart by frequency<a class="anchor" href="#fingerprints" aria-label="Copy link to this section">#</a></h2>
+  <p>No two radios transmit on exactly the same frequency. Each one's crystal is a little off, by an amount that stays
+    about the same for that radio, and the LR2021 measures it on every packet it hears. So the reading works as a rough
+    fingerprint: an LR2021 companion keeps a table of the radios around it, one row each, even ones that share an ID.</p>
+  <pre><code>&gt; 4 radios; 88a1 Hilltop: -1125Hz ~2, 240, 2m; 4c07 Sender: -390Hz ~2, 6, 7m; 4c (not 4c07): +23Hz ~9, 12, 5s; 7a: +310Hz ~4, 40, 1m</code></pre>
+  <p>Per radio: its ID, its usual frequency error, how far its readings stray from that (<code>~2</code>: &plusmn;2&nbsp;Hz),
+    how many packets were put under it, and when it was last heard. Most heard first.</p>
+  <ul>
+    <li><strong>Which radio a packet came from.</strong> The ID is the radio that passed the packet to you: the last
+      repeater in a flood packet's path, or the sender of an advert heard directly. A packet goes under the row whose ID
+      fits and whose frequency is within 40&nbsp;Hz (more for a radio whose readings scatter). One that fits no row
+      starts a new one.</li>
+    <li><strong>Named only when certain.</strong> A 1-byte ID is shared by 1 in 256 radios, so a radio heard only by its
+      first byte shows just that byte. It gets 2 or 3 bytes and a contact's name once a signed advert, or a packet with
+      2 or more bytes of ID, confirms it at the same frequency.</li>
+    <li><strong>Radios that share an ID.</strong> <code>4c (not 4c07)</code> is a radio heard as <code>4c</code>, but
+      413&nbsp;Hz away from 4c07 Sender: a different radio that happens to share the byte.</li>
+    <li><strong>Drift.</strong> A radio's frequency moves with heat, up to about 150&nbsp;Hz after a few minutes of
+      sending. Each row follows its radio as it drifts, learning only from packets whose ID fits that row alone. Weak
+      packets (below &minus;5&nbsp;dB SNR) are matched but never learned from: their readings scatter, and some are a
+      whole 488&nbsp;Hz step off.</li>
+    <li><strong>Damaged packets.</strong> A <a href="#damaged">damaged packet</a> that gives less than 2 bytes of ID,
+      or none, is put under the one named radio its ID and frequency fit, shown with a <code>~</code>
+      (<code>~88a1 Hilltop: [advert, -9dB] ...</code>). <code>get dmg.from</code> counts it there too.</li>
+    <li><strong>The app.</strong> The <a href="/app/">fluxcore app</a>'s Radios tab draws every radio as a band on one
+      frequency axis (radios sharing a first ID byte outlined, unconfirmed ones dashed), with each radio's drift since
+      the app connected.</li>
+  </ul>
+  <p>The table keeps 16 radios and starts empty at each boot. When it's full, the one heard least lately goes, an
+    unnamed one before a named one.</p>
+
+  <h3 id="fingerprints-commands">Commands<a class="anchor" href="#fingerprints-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>From the companion app's command line. Other radios reply <code>Unknown command</code>.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>get nodes.freq [n]</code></td><td>The table above. <code>n</code> skips the first <code>n</code> radios, for when they don't fit one reply</td></tr>
+    <tr><td><code>nodes.freq reset</code></td><td>Clear the table</td></tr>
+    <tr><td><code>get radio.freq [n]</code></td><td>The last 16 packets' readings, one per packet: its number, the frequency error in Hz, SNR&nbsp;&times;&nbsp;4, its first byte, the radio it came from (<code>?</code> unknown), the first 4 bytes of its payload, and <code>!</code> if it failed its CRC. With <code>n</code>, only packets numbered <code>n</code> and after, so a script can poll without missing any</td></tr>
+    <tr><td><code>get nodes.list [n]</code></td><td>The table as numbers, a page at a time, for apps</td></tr>
+  </table>
+  </div>
+
+  <h3 id="fingerprints-limits">What it can't do<a class="anchor" href="#fingerprints-limits" aria-label="Copy link to this section">#</a></h3>
+  <ul>
+    <li><strong>Radios close together.</strong> Two radios less than about 40&nbsp;Hz apart can't be told apart: they
+      share a row if their IDs fit. On the bench, a Heltec V4 and a RAK were only 10 to 16&nbsp;Hz apart.</li>
+    <li><strong>It isn't security.</strong> A sender can move their frequency on purpose, and an SDR can be set to any
+      frequency. It tells ordinary radios apart; it doesn't prove who sent a packet.</li>
+    <li><strong>Readings are relative.</strong> Each includes your own radio's crystal error, so the same transmitter
+      reads differently on two receivers. The gap between two transmitters is the same on both.</li>
+  </ul>
+  <p>On the live mesh, one repeater read a steady &minus;1125&nbsp;&plusmn;&nbsp;2&nbsp;Hz on one receiver and
+    &minus;765&nbsp;&plusmn;&nbsp;6&nbsp;Hz on another. How the table is built, the bench tests and the code:
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/frequency_fingerprint.md">docs/frequency_fingerprint.md</a>.
+    <span class="branch">beala/main</span></p>
+
   <h2 id="encryption">Encryption v2 (experimental)<a class="anchor" href="#encryption" aria-label="Copy link to this section">#</a></h2>
   <p>Opt-in, per contact and per channel. It's new and hasn't been reviewed independently yet, so don't rely on it for
     anything sensitive.</p>
@@ -1045,18 +1107,7 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   <p>Higher gain steps mean the radio amplified a weaker signal. Useful for spotting a receiver that's being overloaded by a nearby transmitter (low gain steps on weak packets). Before anything is received: <code>&gt; no packets received yet</code></p>
 
   <h3 id="nodes-freq"><code>get nodes.freq</code><a class="anchor" href="#nodes-freq" aria-label="Copy link to this section">#</a></h3>
-  <p>Every radio's crystal is a little off frequency, by its own steady amount, and the LR2021 measures it on each
-    packet. The radio keeps a table of the radios around it, one row each, with that frequency as a fingerprint:</p>
-  <pre><code>&gt; 3 radios; a2b3: +27Hz ~9, 19, 6s; 4c (not 4c07): +23Hz ~9, 12, 5s; 4c07 Sender: -390Hz ~2, 6, 7s</code></pre>
-  <p>Per radio: its ID, its usual frequency error, how far its readings stray, packets heard and when last heard.
-    A radio gets 2 or 3 bytes of ID and a name only once a signed advert or an ID of 2 bytes or more confirms it; until then it shows
-    its 1-byte ID. <code>4c (not 4c07)</code> means a radio heard only by the 1-byte ID <code>4c</code>, at another frequency than 4c07, so a different radio that happens to share the byte.
-    Damaged packets that don't say who sent them are placed by frequency too, shown with a <code>~</code>
-    (<code>~a2b3: [channel message, -10dB] ...</code>). Radios less than about 40&nbsp;Hz apart can't be told apart, and it isn't
-    security: a sender can shift their frequency on purpose. The <a href="/app/">fluxcore app</a>'s Radios tab draws them on
-    one frequency axis, with each radio's drift since it connected. <code>get radio.freq</code> lists each packet's reading;
-    <code>nodes.freq reset</code> clears the table.
-    Write-up: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/frequency_fingerprint.md">docs/frequency_fingerprint.md</a>.</p>
+  <p>The radios around you, told apart by frequency. See <a href="#fingerprints">Telling radios apart by frequency</a>.</p>
 
   <h2 id="how-the-builds-are-made">How the builds are made<a class="anchor" href="#how-the-builds-are-made" aria-label="Copy link to this section">#</a></h2>
   <p>The builds come from <a href="https://github.com/beala/MeshCore/tree/beala/main"><code>beala/main</code></a>, the
