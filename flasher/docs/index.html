@@ -308,7 +308,7 @@
     no more battery than before (see <a href="#ble-sync">below</a>).
     <span class="branch">beala/main</span></p>
   <p><strong>Stronger Bluetooth.</strong> Bluetooth transmits at +8 dBm, the chip's maximum, instead of +4: about
-    a third more range in the open. The T1000-E and X1 stay at 0 dBm to save battery. Change it with
+    one and a half times the range in the open. The T1000-E and X1 stay at 0 dBm to save battery. Change it with
     <code>set ble.tx</code> (see <a href="#ble-power">below</a>).
     <span class="branch">beala/main</span></p>
 
@@ -620,7 +620,7 @@
   <h2 id="ble-power">Bluetooth power<a class="anchor" href="#ble-power" aria-label="Copy link to this section">#</a></h2>
   <p>How far your phone can be from the radio depends on how strongly each side transmits. nRF52 radios used to
     transmit Bluetooth at +4 dBm; the nRF52840 chip in all of them goes to +8, so they now use +8. Every 6 dB
-    roughly doubles the range in the open, so 4 dB is about a third more. It costs a little battery only while the
+    roughly doubles the range in the open, so 4 dB gives about one and a half times the range. It costs a little battery only while the
     radio is actually transmitting to the phone.</p>
   <p>This matters most on the AB Labs XIAO LR2021. The XIAO sits flat on the radio board, so its small Bluetooth
     antenna is close to the board's copper, and that costs signal. Side by side with a XIAO on Seeed's SX1262 board,
