@@ -307,6 +307,10 @@
     while the app is busy and slows it down again after 15 seconds of quiet, so while the app sits idle it uses
     no more battery than before (see <a href="#ble-sync">below</a>).
     <span class="branch">beala/main</span></p>
+  <p><strong>Stronger Bluetooth.</strong> Bluetooth transmits at +8 dBm, the chip's maximum, instead of +4: about
+    a third more range in the open. The T1000-E and X1 stay at 0 dBm to save battery. Change it with
+    <code>set ble.tx</code> (see <a href="#ble-power">below</a>).
+    <span class="branch">beala/main</span></p>
 
   <h3 id="stay-off-when-charging">T1, X1, WisMesh Tag and T1000-E<a class="anchor" href="#stay-off-when-charging" aria-label="Copy link to this section">#</a></h3>
   <p><strong>Stay off when plugged in.</strong> On mainline, plugging a switched-off node into a charger turns it on.
@@ -612,6 +616,28 @@
   </div>
   <p>More detail is in
     <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/ble_sync.md">docs/ble_sync.md</a>.</p>
+
+  <h2 id="ble-power">Bluetooth power<a class="anchor" href="#ble-power" aria-label="Copy link to this section">#</a></h2>
+  <p>How far your phone can be from the radio depends on how strongly each side transmits. nRF52 radios used to
+    transmit Bluetooth at +4 dBm; the nRF52840 chip in all of them goes to +8, so they now use +8. Every 6 dB
+    roughly doubles the range in the open, so 4 dB is about a third more. It costs a little battery only while the
+    radio is actually transmitting to the phone.</p>
+  <p>This matters most on the AB Labs XIAO LR2021. The XIAO sits flat on the radio board, so its small Bluetooth
+    antenna is close to the board's copper, and that costs signal. Side by side with a XIAO on Seeed's SX1262 board,
+    both at +4 dBm, it came in 6 to 11 dB weaker, wherever it was placed and whichever way it faced. At +8 dBm it
+    makes up about 4 dB of that.</p>
+  <p>The T1000-E, X1 and ThinkNode M3 and M4 keep 0 dBm, as their makers set it, to save battery. Raise it with
+    <code>set ble.tx 8</code> if the phone loses the radio too easily.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>get ble.tx</code></td><td>The power in use, for example <code>&gt; 8 dBm (default)</code></td></tr>
+    <tr><td><code>set ble.tx &lt;dBm&gt;</code></td><td>-40 to 8. The radio uses the nearest step at or below: -40, -20, -16, -12, -8, -4, 0, 2, 3, 4, 5, 6, 7, 8. Takes effect at once and is saved</td></tr>
+    <tr><td><code>set ble.tx default</code></td><td>Back to the board's default (8, or 0 on the boards above)</td></tr>
+  </table>
+  </div>
+  <p>nRF52 boards only (T1, X1, WisMesh Tag, T1000-E and both AB Labs boards). Send the commands from the companion
+    app's command line.</p>
 
   <h2 id="chat-commands">Commands in a chat<a class="anchor" href="#chat-commands" aria-label="Copy link to this section">#</a></h2>
   <p>A message that starts with <code>/</code> in a DM or a channel isn't sent. Your radio runs it as a command
