@@ -537,8 +537,8 @@
     backup, its console offers to make it the main radio.</p>
 
   <h3 id="clone-copy">Copy a radio<a class="anchor" href="#clone-copy" aria-label="Copy link to this section">#</a></h3>
-  <p>To set up a second radio with your key, copy your radio onto it: key, contacts, channels, encryption policies
-    and settings. Put the two radios next to each other. On the new radio send <code>clone receive</code>: it
+  <p>To set up a second radio with your key, copy your radio onto it: key, contacts, channels, encryption policies,
+    pre-shared keys and settings. Put the two radios next to each other. On the new radio send <code>clone receive</code>: it
     shows a 6-digit code and waits 5 minutes. Then, on the radio you're copying, send <code>clone send</code>
     and the code. A few seconds later it says "Copied to the other radio: 17 KB in 1.5 s over FLRC", and the new
     radio restarts with your key as a backup. The radio you copied from becomes the main radio. The new radio keeps
@@ -650,7 +650,7 @@
     <tr><td><code>/help</code></td><td>DM, channel</td><td>List the commands for this chat</td></tr>
     <tr><td><code>/range</code></td><td>DM</td><td>Measure the distance to this contact (two LR2021 radios, see <a href="#find-me">Find me</a>). The answer shows a few seconds later</td></tr>
     <tr><td><code>/beep</code>, <code>/beep stop</code></td><td>DM</td><td>Make this contact's radio beep, if they've allowed you, or stop it</td></tr>
-    <tr><td><code>/crypto</code></td><td>DM, channel</td><td>Show the <a href="#encryption">encryption</a> used with this contact or on this channel</td></tr>
+    <tr><td><code>/crypto</code></td><td>DM, channel</td><td>Show the <a href="#encryption">encryption</a> used with this contact or on this channel, and whether the contact has a <a href="#encryption-psk">pre-shared key</a></td></tr>
     <tr><td><code>/crypto legacy</code>, <code>v2</code>, <code>v2only</code></td><td>DM, channel</td><td>Change it</td></tr>
     <tr><td><code>/path</code></td><td>DM</td><td>Show the route to this contact: flood, direct, or the repeaters it goes through</td></tr>
     <tr><td><code>/path reset</code></td><td>DM</td><td>Forget the route, so the next message goes by flood and finds a new one</td></tr>
@@ -1011,8 +1011,8 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   <p><strong>What it doesn't fix:</strong> channel members can still read everything and post under any name; public and
     hashtag channels aren't private; someone who records messages and later steals your radio's key can read them;
     someone who records your direct messages can also read them if the public-key maths the radios use is ever broken, by
-    a quantum computer or a better attack (private channels with a random key aren't affected), and could then forge
-    adverts too; recorded messages can be replayed; and who's talking, how often and how much is still visible.</p>
+    a quantum computer or a better attack, unless the contact has a <a href="#encryption-psk">pre-shared key</a> (private
+    channels with a random key aren't affected), and could then forge adverts too; recorded messages can be replayed; and who's talking, how often and how much is still visible.</p>
 
   <h3 id="encryption-commands">Commands<a class="anchor" href="#encryption-commands" aria-label="Copy link to this section">#</a></h3>
   <p>From the companion app's command line. They only work on the device itself, not from a remote admin.</p>
@@ -1031,6 +1031,41 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   </div>
   <p>Keep repeaters and room servers on <code>legacy</code> unless they run this firmware: they can't read v2, so logins
     would fail.</p>
+
+  <h3 id="encryption-psk">Pre-shared keys<a class="anchor" href="#encryption-psk" aria-label="Copy link to this section">#</a></h3>
+  <p>Two radios work out the secret for their direct messages from their public keys, which are broadcast, and that
+    secret never changes. Radio traffic is easy to record. So if that public-key maths (X25519) is ever broken, by a
+    large quantum computer or a better attack, whoever kept a recording can read every direct message the two radios
+    ever sent each other. A pre-shared key closes this for one contact: you both type the same random key into your
+    radios, and messages between you are then encrypted with a secret made from both. Breaking X25519 is no longer
+    enough, and messages don't get any longer.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>set psk new Alice</code></td><td>Make a random key for the contact Alice. Shows the key once, with a check value</td></tr>
+    <tr><td><code>set psk a0a1…bebf Bob</code></td><td>On the other radio: enter that key (64 hex characters). Shows its check value</td></tr>
+    <tr><td><code>get psk Alice</code></td><td>Whether Alice has a key, and its check value. <code>/crypto</code> in the chat shows it too</td></tr>
+    <tr><td><code>get psk</code></td><td>Everyone with a key</td></tr>
+    <tr><td><code>set psk none Alice</code></td><td>Remove it (on both radios)</td></tr>
+  </table>
+  </div>
+  <ul>
+    <li><strong>Hand the key over in person.</strong> Don't send it over the mesh, and prefer not to send it over the
+      internet: most of that is protected by the same kind of cryptography the key is meant to outlast.</li>
+    <li><strong>Compare the check values.</strong> If both radios show the same one, they have the same key. Until both
+      have it, messages between the two aren't delivered.</li>
+    <li><strong>Both radios need this firmware</strong>, and keys are for chat contacts only, up to 16. A contact with a
+      key is kept on <code>v2only</code>.</li>
+    <li><strong>What it doesn't fix:</strong> the key is stored on the radio, so a stolen radio gives it away; it also
+      stays in the app's console chat until you delete those messages; adverts could still be forged; and who is talking
+      is still visible.</li>
+    <li><strong>Copying a radio</strong> copies its keys. Removing a contact keeps its key, in case the contact comes
+      back; <code>get psk</code> shows how to remove it.</li>
+    <li><strong>If saved keys are lost</strong>, the radio can't tell which contacts had one, so it stops messaging
+      chat contacts until <code>set crypto.recover</code>. Set the keys again afterwards.</li>
+  </ul>
+  <p>The derivation, storage and a test vector:
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/contact_psk.md">docs/contact_psk.md</a>.</p>
 
   <h3 id="encryption-technical">Technical details<a class="anchor" href="#encryption-technical" aria-label="Copy link to this section">#</a></h3>
   <ul>
