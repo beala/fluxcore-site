@@ -1038,7 +1038,8 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
     large quantum computer or a better attack, whoever kept a recording can read every direct message the two radios
     ever sent each other. A pre-shared key closes this for one contact: you both type the same random key into your
     radios, and messages between you are then encrypted with a secret made from both. Breaking X25519 is no longer
-    enough, and messages don't get any longer.</p>
+    enough, and messages don't get any longer. It is part of v2: the contact has to be on <code>v2</code> or
+    <code>v2only</code> first, and nothing changes for the old format or for contacts without a key.</p>
   <div class="table-wrap">
   <table>
     <tr><th>Command</th><th>What it does</th></tr>
@@ -1054,15 +1055,16 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       internet: most of that is protected by the same kind of cryptography the key is meant to outlast.</li>
     <li><strong>Compare the check values.</strong> If both radios show the same one, they have the same key. Until both
       have it, messages between the two aren't delivered.</li>
-    <li><strong>Both radios need this firmware</strong>, and keys are for chat contacts only, up to 16. A contact with a
-      key is kept on <code>v2only</code>.</li>
+    <li><strong>Both radios need this firmware</strong>, and keys are for chat contacts only, up to 16. A
+      <code>legacy</code> contact is refused: send <code>/crypto v2</code> in its chat first. While a contact has a key
+      it counts as <code>v2only</code>.</li>
     <li><strong>What it doesn't fix:</strong> the key is stored on the radio, so a stolen radio gives it away; it also
       stays in the app's console chat until you delete those messages; adverts could still be forged; and who is talking
       is still visible.</li>
     <li><strong>Copying a radio</strong> copies its keys. Removing a contact keeps its key, in case the contact comes
       back; <code>get psk</code> shows how to remove it.</li>
     <li><strong>If saved keys are lost</strong>, the radio can't tell which contacts had one, so it stops messaging
-      chat contacts until <code>set crypto.recover</code>. Set the keys again afterwards.</li>
+      contacts until <code>set crypto.recover</code>. Set the keys again afterwards.</li>
   </ul>
   <p>The derivation, storage and a test vector:
     <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/contact_psk.md">docs/contact_psk.md</a>.</p>
