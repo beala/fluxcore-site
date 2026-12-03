@@ -1010,7 +1010,9 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   <p><strong>Cost:</strong> about 7 more bytes per message on average. 160-character texts still fit.</p>
   <p><strong>What it doesn't fix:</strong> channel members can still read everything and post under any name; public and
     hashtag channels aren't private; someone who records messages and later steals your radio's key can read them;
-    recorded messages can be replayed; and who's talking, how often and how much is still visible.</p>
+    someone who records your direct messages can also read them if the public-key maths the radios use is ever broken, by
+    a quantum computer or a better attack (private channels with a random key aren't affected), and could then forge
+    adverts too; recorded messages can be replayed; and who's talking, how often and how much is still visible.</p>
 
   <h3 id="encryption-commands">Commands<a class="anchor" href="#encryption-commands" aria-label="Copy link to this section">#</a></h3>
   <p>From the companion app's command line. They only work on the device itself, not from a remote admin.</p>
