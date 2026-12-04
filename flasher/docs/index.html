@@ -41,6 +41,13 @@
   .card { background: var(--card); padding: 12px 16px; border-left: 3px solid var(--acid); }
   .nav { display:flex; gap: 8px 22px; flex-wrap: wrap; margin: 26px 0 0; font: 14px var(--mono); }
   .nav a.primary { border:1px solid var(--acid); padding:3px 10px; text-decoration:none; box-shadow:0 0 12px rgb(61 255 110/.2); }
+  .toc { margin: 22px 0 0; font: 13px var(--mono); display:grid; gap: 7px; }
+  .toc div { display:grid; grid-template-columns: 170px 1fr; gap: 0 12px; align-items:baseline; }
+  .toc p { margin:0; display:flex; flex-wrap:wrap; gap: 3px 16px; }
+  .toc span { color: var(--muted); text-transform:uppercase; letter-spacing:1px; font-size:11px; }
+  .part { margin: 72px 0 0; display:inline-block; background: var(--acid); color: var(--ink); font: bold 12px var(--mono); letter-spacing:2px; text-transform:uppercase; padding: 2px 10px; scroll-margin-top: 16px; }
+  .part + h2 { margin-top: 16px; }
+  @media (max-width:600px) { .toc div { grid-template-columns: 1fr; } }
   .branch { font: 0.82em var(--mono); color: var(--muted); }
   .anchor { margin-left: 8px; color: var(--muted); text-decoration: none; font-weight: 400; opacity: .55; }
   .anchor:hover, .anchor:focus { opacity: 1; }
@@ -61,29 +68,22 @@
   <p class="lede">Firmware built from upstream MeshCore's <code>dev</code> branch plus fluxcore's features and fixes, for a short list of boards.</p>
   <div class="nav">
     <a class="primary" href="/flash/">Open the flasher</a>
+    <a href="/app/">The app</a>
     <a href="https://github.com/beala/MeshCore/releases">All releases</a>
     <a href="https://github.com/beala/MeshCore">Source</a>
-    <a href="#pairing">Pairing</a>
-    <a href="#differences">What's different</a>
-    <a href="#meshtastic">Meshtastic channel</a>
-    <a href="#weather">Weather sensors</a>
-    <a href="#aircraft">Aircraft</a>
-    <a href="#airport-weather">Airport weather</a>
-    <a href="#meters">Utility meters</a>
-    <a href="#damaged">Damaged packets</a>
-    <a href="#fingerprints">Radio fingerprints</a>
-    <a href="#clone-takeover">One key, several radios</a>
-    <a href="#car-repeater">Car repeater</a>
-    <a href="#flood-retry">Flood retry</a>
-    <a href="#repeater-clock">Repeater clock</a>
-    <a href="#chat-commands">Commands in a chat</a>
-    <a href="#key-randomness">Key randomness</a>
-    <a href="#find-me">Find me</a>
-    <a href="#alerts">Buzzer &amp; LED</a>
-    <a href="#encryption">Encryption v2</a>
-    <a href="#commands">New commands</a>
+  </div>
+  <div class="toc" aria-label="On this page">
+    <div><span>Start here</span><p><a href="#latest-build">Latest build</a><a href="#boards">Boards</a><a href="#flashing">Flashing</a><a href="#pairing">Pairing</a><a href="#where-commands">Where to type commands</a><a href="#differences">What's different</a></p></div>
+    <div><span>Listening (LR2021 radios)</span><p><a href="#listening">Sharing the radio</a><a href="#meshtastic">Meshtastic</a><a href="#weather">Weather sensors</a><a href="#aircraft">Aircraft</a><a href="#airport-weather">Airport weather</a><a href="#meters">Utility meters</a></p></div>
+    <div><span>Messages</span><p><a href="#damaged">Damaged packets</a><a href="#flood-retry">Flood retry</a><a href="#chat-commands">Commands in a chat</a><a href="#clone-takeover">One key, several radios</a></p></div>
+    <div><span>Your radio</span><p><a href="#find-me">Find me</a><a href="#alerts">Buzzer, LED, charging</a><a href="#ble-sync">Bluetooth sync</a><a href="#ble-power">Bluetooth power</a><a href="#app">The app</a></p></div>
+    <div><span>Repeaters</span><p><a href="#car-repeater">Car repeater</a><a href="#repeater-clock">Repeater clock</a></p></div>
+    <div><span>Security</span><p><a href="#pairing-security">Pairing security</a><a href="#encryption">Encryption v2</a><a href="#key-randomness">Key randomness</a><a href="#parser-fixes">Parser fixes</a></p></div>
+    <div><span>Diagnostics and fixes</span><p><a href="#fingerprints">Radio fingerprints</a><a href="#commands">Radio diagnostics</a><a href="#flash-wear">Flash wear</a><a href="#x1-radio">LR2021 fixes</a><a href="#ina219">INA219</a></p></div>
+    <div><span>Builds</span><p><a href="#how-the-builds-are-made">How the builds are made</a></p></div>
   </div>
 
+  <div class="part" id="part-start">Start here</div>
   <h2 id="latest-build">Latest build<a class="anchor" href="#latest-build" aria-label="Copy link to this section">#</a></h2>
   <div class="card"><!--LATEST--></div>
 
@@ -103,6 +103,17 @@
   <p>The Heltec V3, V4 and Meshnology W12 (ESP32 boards) aren't built for now: the newest changes, such as the
     <a href="#pairing">pairing</a> and <a href="#ble-sync">Bluetooth sync</a> work, are nRF52 only so far. A V3,
     V4 or W12 that already runs this firmware keeps working as it is.</p>
+
+  <h2 id="flashing">Flashing<a class="anchor" href="#flashing" aria-label="Copy link to this section">#</a></h2>
+  <ol>
+    <li>Open <a href="/flash/">the flasher</a> in Chrome or Edge and connect the radio by USB.</li>
+    <li>Pick your board, then the firmware: <strong>Companion</strong> for a radio you use with the phone app,
+      <strong>Repeater</strong> for one that relays for others.</li>
+    <li>Flash. The newest build is selected; older ones stay in the list if you need to go back.</li>
+  </ol>
+  <p>An update keeps your settings, contacts, channels and the radio's identity (its private key). <strong>Erasing the
+    radio first wipes all of them</strong>: it comes back as a new radio that your contacts have to add again, unless
+    you saved the key in the app beforehand. Erase only when you mean to.</p>
 
   <h2 id="pairing">Pairing over Bluetooth<a class="anchor" href="#pairing" aria-label="Copy link to this section">#</a></h2>
   <div class="card"><p><strong>To pair a phone, tap the radio's button 5 times quickly first.</strong> On the
@@ -133,614 +144,80 @@
   </div>
   <p>On the T1000-E, X1 and WisMesh Tag, 4 taps still does what it did (GPS on and off); only 5 or more opens pairing.</p>
 
-  <h3 id="pairing-problem">What was wrong<a class="anchor" href="#pairing-problem" aria-label="Copy link to this section">#</a></h3>
-  <p>Your phone talks to the radio over Bluetooth. Before a phone can do that, it has to <em>pair</em> with the radio
-    once, by typing in a 6-digit PIN. After that, the phone is trusted for good. A paired phone can do everything the
-    MeshCore app does: read your messages (including the ones that arrived while you were away), send messages as
-    you, see your contacts and channels, change settings, copy the radio's private key (which is your identity on the
-    mesh) and install new firmware on it.</p>
-  <p>There were two problems with how that pairing worked.</p>
-  <ol>
-    <li><strong>Everyone had the same PIN.</strong> Radios without a screen (the T1000-E, X1, WisMesh Tag) have no way
-      to show you a PIN, so they all use 123456, and it's printed in every guide. Anyone within Bluetooth range
-      (across a room, through a wall, from the car park) could pair with your radio while it sat in your bag, and
-      you'd never know. The radio only lets one phone connect at a time, but whenever yours wasn't connected,
-      theirs could be.</li>
-    <li><strong>Changing the PIN didn't really help.</strong> The radios used the old way of Bluetooth pairing, where
-      the encryption key is built from the PIN. A 6-digit PIN has only a million possibilities. Someone who recorded
-      your pairing with a cheap Bluetooth sniffer could try all of them in a few seconds afterwards, at home, using
-      free tools. Then they'd have the key, could read everything going between your phone and the radio, and
-      could pretend to be your phone. That worked even with a PIN you chose yourself.</li>
-  </ol>
+  <p>Why it works this way, and what it doesn't fix yet: <a href="#pairing-security">Bluetooth pairing security</a>.</p>
 
-  <h3 id="pairing-fix">What changed<a class="anchor" href="#pairing-fix" aria-label="Copy link to this section">#</a></h3>
-  <ol>
-    <li><strong>Pairing needs someone at the radio.</strong> It works like pairing mode on Bluetooth headphones: the
-      radio only accepts a new phone for one minute after you tap its button 5 times, and only one phone each time.
-      The rest of the time it refuses every pairing attempt, even with the right PIN. Knowing the PIN is no longer
-      enough. Someone would also have to get hold of your radio, or pair in the same minute you're pairing your own
-      phone, standing near you.</li>
-    <li><strong>Recording the pairing gets nobody anything.</strong> Pairing now uses Bluetooth's newer method,
-      <em>Secure Connections</em>. The phone and the radio work out the key together using public-key cryptography,
-      so someone listening hears the whole exchange and still can't work out the key. The PIN only proves you're
-      pairing with the radio you think you are. It's no longer what the key is made from.</li>
-    <li><strong>The radio tells you.</strong> The <a href="#radio-console">Radio console</a> gets a message each time a
-      new phone pairs, and each time a pairing attempt fails while pairing is open (for example, a wrong PIN).
-      Attempts while it's closed are simply refused.</li>
-  </ol>
-  <p>Day to day, nothing changes: a phone that's already paired connects as before, with no taps. You only tap when
-    you pair a new phone, or pair again after forgetting the radio.
-    <span class="branch">beala/main</span></p>
-
-  <h3 id="pairing-limits">What it doesn't fix (yet)<a class="anchor" href="#pairing-limits" aria-label="Copy link to this section">#</a></h3>
-  <ul>
-    <li><strong>Phones that paired before.</strong> Any phone already paired with your radio keeps working, including
-      one that paired with 123456 without you knowing. There's no command to remove pairings from the radio yet (it's
-      planned). Until then, the only way to clear them is to erase the radio when you flash it, which also erases its
-      identity unless you've saved it first.</li>
-    <li><strong>A paired phone can still do everything,</strong> including copying the private key. Requiring a tap
-      on the radio for that is planned.</li>
-    <li><strong>Someone who has the radio in their hands</strong> can tap 5 times like you can.</li>
-  </ul>
-
-  <h3 id="pairing-technical">Technical details<a class="anchor" href="#pairing-technical" aria-label="Copy link to this section">#</a></h3>
-  <ul>
-    <li>Pairing uses LE Secure Connections with passkey entry (security level 4) on the nRF52840. Mainline sets
-      the PIN through Bluefruit's <code>setPIN()</code>, which turns Secure Connections off and leaves LE Legacy pairing,
-      whose keys can be brute-forced offline from one recorded pairing.</li>
-    <li>While pairing is closed, no passkey is set, so each attempt gets a random one that is shown nowhere and
-      fails. A pairing request is also answered with a disconnect, which stops a device that claims to have no
-      keyboard or screen from getting an unauthenticated bond without a PIN.</li>
-    <li>Reconnecting with an existing bond is never blocked. A new pairing from an address that already has a bond
-      counts as new: it needs the window too.</li>
-    <li>Design notes: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/ble_pairing.md">docs/ble_pairing.md</a>.</li>
-  </ul>
+  <h2 id="where-commands">Where to type commands<a class="anchor" href="#where-commands" aria-label="Copy link to this section">#</a></h2>
+  <p>Most features here are switched on with a short text command. There are three places to type one:</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Where</th><th>For</th><th>Notes</th></tr>
+    <tr><td>The <strong>Radio console</strong> contact</td><td>Companions</td><td>A contact every radio with this firmware adds to the app. Messages to it never go on air: the radio runs them and replies in the same chat. Works in any app. Send <code>help</code> to start (<a href="#radio-console">more</a>)</td></tr>
+    <tr><td>The app's <strong>command line</strong></td><td>Companions</td><td>The same commands, in apps that have one</td></tr>
+    <tr><td>A <strong>repeater's command line</strong></td><td>Repeaters, room servers</td><td>Over USB, or by remote admin from the app after logging in to the repeater</td></tr>
+  </table>
+  </div>
+  <p>A few commands also work inside a chat, starting with <code>/</code>: see <a href="#chat-commands">Commands in a
+    chat</a>. A command a board doesn't have replies <code>Unknown command</code>.</p>
 
   <h2 id="differences">What's different from mainline firmware<a class="anchor" href="#differences" aria-label="Copy link to this section">#</a></h2>
+  <p>Everything these builds add or change, with where it works and whether it's on when you flash. Each links to
+    its section.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Feature</th><th>Boards</th><th>To start with</th></tr>
+    <tr><td><a href="#pairing">Bluetooth pairing window</a></td><td>nRF52 companions</td><td>On</td></tr>
+    <tr><td><a href="#meshtastic">Meshtastic channel</a></td><td>LR2021 companions</td><td>Off: <code>mt on</code></td></tr>
+    <tr><td><a href="#weather">Weather sensors</a></td><td>LR2021 companions</td><td>Off: <code>wx on</code></td></tr>
+    <tr><td><a href="#aircraft">Aircraft</a></td><td>LR2021 companions</td><td>Off: <code>air on</code></td></tr>
+    <tr><td><a href="#airport-weather">Airport weather</a></td><td>LR2021 companions</td><td>Off: <code>metar on</code></td></tr>
+    <tr><td><a href="#meters">Utility meters</a></td><td>LR2021 companions</td><td>Off: <code>meter on</code></td></tr>
+    <tr><td><a href="#damaged">Damaged packets</a></td><td>All companions</td><td>Off: <code>dmg on</code></td></tr>
+    <tr><td><a href="#flood-retry">Flood retry</a></td><td>All</td><td>On for companions (1 resend), off for repeaters</td></tr>
+    <tr><td><a href="#chat-commands">Commands in a chat</a></td><td>All companions</td><td>On</td></tr>
+    <tr><td><a href="#clone-takeover">One key, several radios</a></td><td>All companions</td><td>Radio console always there; roles when you take over</td></tr>
+    <tr><td><a href="#find-me">Find a lost radio</a></td><td>Companions; ranging needs two LR2021s</td><td>Needs <code>set find.allow</code></td></tr>
+    <tr><td><a href="#alerts">Buzzer, vibration, LED switches</a></td><td>Companions with those parts</td><td>Buzzer off on T1 and T1000-E</td></tr>
+    <tr><td><a href="#stay-off-when-charging">Stay off when plugged in</a></td><td>T1, X1, WisMesh Tag, T1000-E</td><td>On</td></tr>
+    <tr><td><a href="#ble-sync">Faster Bluetooth sync</a></td><td>nRF52 companions</td><td>On</td></tr>
+    <tr><td><a href="#ble-power">Bluetooth power</a></td><td>nRF52 companions</td><td>+8 dBm; 0 on T1000-E and X1</td></tr>
+    <tr><td><a href="#app">The fluxcore app</a></td><td>LR2021 companions</td><td>Sensors, aircraft map, radios</td></tr>
+    <tr><td><a href="#car-repeater">Car repeater: sleep at home</a></td><td>T1000-E repeater</td><td>Off: <code>geo on</code></td></tr>
+    <tr><td><a href="#repeater-clock">Repeater clock</a></td><td>AB Labs LR2021 repeaters</td><td>On; pager reference off until set</td></tr>
+    <tr><td><a href="#encryption">Encryption v2 (experimental)</a></td><td>All companions</td><td>Off: per contact and channel</td></tr>
+    <tr><td><a href="#key-randomness">Key randomness</a></td><td>All</td><td>On</td></tr>
+    <tr><td><a href="#parser-fixes">Packet parser fixes</a></td><td>All</td><td>On</td></tr>
+    <tr><td><a href="#fingerprints">Radio fingerprints</a></td><td>LR2021 companions</td><td>On</td></tr>
+    <tr><td><a href="#x1-radio">LR2021 driver fixes</a></td><td>LR2021 boards</td><td>On</td></tr>
+    <tr><td><a href="#commands">Radio diagnostics</a></td><td>LR2021 boards</td><td>On</td></tr>
+    <tr><td><a href="#flash-wear">Flash wear counter</a></td><td>nRF52 boards</td><td>On</td></tr>
+    <tr><td><a href="#ina219">INA219 shunt setting</a></td><td>Boards with an INA219</td><td>0.1 ohm</td></tr>
+  </table>
+  </div>
 
-  <h3 id="x1-radio">LR2021 radios (X1, AB Labs XIAO and WisBlock NiceRF)<a class="anchor" href="#x1-radio" aria-label="Copy link to this section">#</a></h3>
-  <p>These use or change the LR2021 driver, so they only affect boards with that chip.</p>
+  <div class="part" id="part-listening">Listening (LR2021 radios)</div>
+  <h2 id="listening">How the listening features share the radio<a class="anchor" href="#listening" aria-label="Copy link to this section">#</a></h2>
+  <p>A radio with an LR2021 (X1, AB Labs XIAO and WisBlock NiceRF) can receive more than MeshCore. Each thing it
+    listens to shows in the MeshCore app as one more receive-only channel. Nothing is ever sent on any of them, and
+    the app needs no changes.</p>
   <ul>
-    <li><strong>Meshtastic channel.</strong> With <code>mt on</code>, the radio also listens to Meshtastic LongFast and
-      shows its texts in the app as one more channel. Receive only; the radio chip hops between the two networks by
-      itself (see <a href="#meshtastic">below</a>).
-      <span class="branch">beala/main</span></li>
-    <li><strong>Repeater clock.</strong> The two AB Labs repeater builds keep their clock right from the radio's
-      own crystal, the mesh around them and, in the US, pager transmitters (see <a href="#repeater-clock">below</a>).
-      <span class="branch">beala/main</span></li>
-    <li><strong>Weather sensors.</strong> With <code>wx on</code>, readings from Ecowitt, Ambient Weather, other Fine
-      Offset and La Crosse View sensors show in the app as a "Weather" channel. The radio steps away from the mesh only around each
-      sensor's next packet (see <a href="#weather">below</a>).
-      <span class="branch">beala/main</span></li>
-    <li><strong>Aircraft.</strong> With <code>air on</code>, aircraft reporting on 978&nbsp;MHz (UAT) and 1090&nbsp;MHz
-      (ADS-B) show in an "Aircraft" channel: a digest of the ones nearby every 10 minutes (see <a href="#aircraft">below</a>).
-      <span class="branch">beala/main</span></li>
-    <li><strong>Airport weather.</strong> With <code>metar on</code>, METARs and TAFs that FAA ground stations broadcast
-      on 978&nbsp;MHz (FIS-B) show in plain words in an "Airport weather" channel (see
-      <a href="#airport-weather">below</a>).
-      <span class="branch">beala/main</span></li>
-    <li><strong>Utility meters.</strong> With <code>meter on</code>, your own water, gas and electric meters'
-      readings (Neptune R900, Itron ERT) show in a "Meters" channel, with the water meter's leak flags (see
-      <a href="#meters">below</a>).
-      <span class="branch">beala/main</span></li>
-    <li><strong>One at a time.</strong> Meshtastic, weather and aircraft each take some of the radio's time away from the
-      mesh, so only one is on at a time: turning one on turns the others off, and the reply says so. Copying
-      a radio and <code>find range</code> pause whichever is on until they finish. After you send, no listen starts until the repeats of
-      what you sent are in.
-      <span class="branch">beala/main</span></li>
-    <li><strong>Full transmit power.</strong> RadioLib's power table for the LR2021 stops rising at about 14 dBm, whatever you set.
-      This uses Semtech's reference table, so settings up to 22 dBm give the power they say.
-      <span class="branch">beala/fix-lr2021-pa-table</span></li>
-    <li><strong>Semtech firmware patch.</strong> Semtech says to load a patch into the radio after every reset; RadioLib never does.
-      It's now loaded at boot. <span class="branch">beala/lr2021-pram-patch</span></li>
-    <li><strong>AGC reset fix.</strong> With <code>agc.reset.interval</code> turned on, the radio was left asleep after each reset:
-      packets were missed and queued messages didn't send. It now wakes and recalibrates properly.
-      <span class="branch">beala/fix-lr2021-agc-reset</span></li>
-    <li><strong>Correct boosted-gain status.</strong> The boot log always said RX boosted gain was off, even when it was on.
-      <span class="branch">beala/fix-lr2021-rx-boost-status</span></li>
-    <li><strong>SIMO power supply (X1 and AB Labs XIAO).</strong> The radio runs from its built-in DC-DC converter, which uses less current.
-      <span class="branch">beala/lr2021-simo-flag, beala/x1-simo</span></li>
-    <li><strong>Radio fingerprints.</strong> The radio measures how far off frequency each packet's sender is, and
-      keeps a table of the radios around it by that fingerprint, telling apart radios that share an ID (see
-      <a href="#fingerprints">below</a>).
-      <span class="branch">beala/main</span></li>
-    <li><strong>Radio diagnostics.</strong> The two commands below, plus transmit fault logging in debug builds.
-      <span class="branch">beala/lr2021-tx-fault-log, beala/lr2021-rx-gain-step, beala/lr2021-diagnostics</span></li>
+    <li><strong>One at a time.</strong> Each takes some of the radio's time away from the mesh, so turning one on turns
+      the others off, and the reply says so.</li>
+    <li><strong>Reconnect the app</strong> after turning one on. Its channel appears after your own, each in its own
+      fixed slot.</li>
+    <li><strong>The mesh comes first.</strong> A listen waits for an incoming mesh packet, a transmit ends it, and
+      after you send, no listen starts until the repeats of what you sent are in. Copying a radio and find range
+      pause whichever is on until they finish.</li>
   </ul>
-
-  <h3 id="all-boards">All boards<a class="anchor" href="#all-boards" aria-label="Copy link to this section">#</a></h3>
-  <p><strong>Several companions with one key.</strong> Pick one radio as the main radio; the others with the same
-    key still show the messages they hear but never answer them, so senders get one reply and one path, and
-    "delivered" means the main radio has it. A <em>Radio console</em> contact in the app runs radio commands and tells you when another radio with
-    your key is heard (see <a href="#clone-takeover">below</a>).
-    <span class="branch">beala/main</span></p>
-
-  <p><strong>Read damaged packets.</strong> A message that arrives with a few bad bits is normally thrown away. With
-    <code>dmg on</code>, a companion reads what came through and shows it in a "Damaged" channel, with &#9618;&#9618;&#9618;&#9618;
-    where text was lost (see <a href="#damaged">below</a>).
-    <span class="branch">beala/main</span></p>
-
-  <p><strong>Resend messages that don't get out.</strong> After sending a message, the radio listens for the next
-    repeater passing it on. If it hears none, it sends the exact same packet once more. Radios that already have it
-    ignore the copy, so nobody sees it twice. Works for channel messages and for direct messages along a path.
-    On by default on companions, off by default on repeaters (see <a href="#flood-retry">below</a>).
-    <span class="branch">beala/flood-retry</span></p>
-
-  <p><strong>Commands in a chat.</strong> Type <code>/range</code>, <code>/crypto v2</code> or <code>/path</code>
-    in a DM, or <code>/crypto</code> in a channel, and the radio runs it for that chat instead of sending it. The
-    reply shows in the same chat (see <a href="#chat-commands">below</a>).
-    <span class="branch">beala/main</span></p>
-
-  <p><strong>INA219 shunt setting.</strong> The INA219 current sensor's readings assumed a 0.1&nbsp;ohm shunt resistor.
-    Set yours with <code>sensor set ina219_shunt &lt;ohms&gt;</code> (for example <code>0.01</code> for a board marked R010).
-    It's saved and survives a reboot. <code>sensor get ina219_shunt</code> shows it; it only appears in
-    <code>sensor list</code> if an INA219 was found at boot. The most it can measure is 0.32&nbsp;V divided by the shunt:
-    3.2&nbsp;A with 0.1&nbsp;ohm, 32&nbsp;A with 0.01&nbsp;ohm.
-    <span class="branch">beala/ina219-shunt</span></p>
-
-  <p><strong>Safer randomness for new keys.</strong> A radio now only keeps a new private key if it gathered enough
-    randomness from sources it can trust, and checks that its chip's random generator worked
-    (see <a href="#key-randomness">below</a>).
-    <span class="branch">beala/entropy</span></p>
-
-  <p><strong>Packet parser security fixes.</strong> Neil Alexander's fixes from
-    <a href="https://github.com/meshcore-dev/MeshCore/pull/3521">meshcore-dev/MeshCore#3521</a>, not yet merged upstream.
-    Malformed or truncated packets from the air could make the firmware read past the end of buffers or use stale memory;
-    the parser now rejects them. Covers empty and short frames, partial encrypted payloads, oversized advert data,
-    bad TRACE and CONTROL packets, and ACK overflows. One addition on top: packets with a newer, unsupported protocol
-    version are dropped instead of being handled as version 1.
-    <span class="branch">beala/pr-3521</span></p>
-
-  <h3 id="alert-switches">Companion boards<a class="anchor" href="#alert-switches" aria-label="Copy link to this section">#</a></h3>
-  <p><strong>Find a lost radio.</strong> Make a radio beep for a couple of minutes, from itself or from
-    another radio you've allowed, and measure the distance between two LR2021 radios such as X1s (see <a href="#find-me">below</a>).
-    <span class="branch">beala/find-me</span></p>
-
-  <p><strong>Buzzer, vibration and LED switches.</strong> Commands to turn the buzzer, the vibration motor and the LEDs
-    on and off, each on its own (see <a href="#alerts">below</a>). Mainline only has a buzzer command, and the X1's
-    button cycles buzzer and vibration together.
-    <span class="branch">beala/alert-toggles</span></p>
-
-  <p><strong>Stronger encryption (experimental, opt-in).</strong> A new encryption format that fixes real weaknesses in
-    the current one, and works alongside radios that don't have it (see <a href="#encryption">below</a>).
-    <span class="branch">beala/crypto-v2</span></p>
-
-  <h3 id="nrf52-boards">T1, X1, WisMesh Tag, T1000-E and both AB Labs boards<a class="anchor" href="#nrf52-boards" aria-label="Copy link to this section">#</a></h3>
-  <p><strong>Faster Bluetooth sync.</strong> Messages waiting on the radio reach the app about 3 times as fast:
-    100 messages in under 7 seconds instead of 22 on an X1 with an iPhone. The radio speeds up the Bluetooth link
-    while the app is busy and slows it down again after 15 seconds of quiet, so while the app sits idle it uses
-    no more battery than before (see <a href="#ble-sync">below</a>).
-    <span class="branch">beala/main</span></p>
-  <p><strong>See how hard the flash is being worked.</strong> Flash memory wears a little with every erase, and the
-    chip keeps no count of its own. <code>get flash.wear</code> shows what the firmware has written since power-up:
-    <code>&gt; 3.2 h: 1840 page erases (13800/day), 5210 KB written, 412 syncs | worst page D4000: 510 (3825/day, 10000 in 3 days)</code>.
-    That is page erases and their rate, and the busiest page with how long it would take to reach the 10,000 erases
-    the chip is rated for (a guaranteed minimum; chips usually last longer). A companion rewrites its whole contact
-    list after every advert it hears from a contact, so on a busy mesh the numbers are large. Works on companions
-    and repeaters.
-    <span class="branch">beala/main</span></p>
-  <p><strong>Stronger Bluetooth.</strong> Bluetooth transmits at +8 dBm, the chip's maximum, instead of +4: about
-    one and a half times the range in the open. The T1000-E and X1 stay at 0 dBm to save battery. Change it with
-    <code>set ble.tx</code> (see <a href="#ble-power">below</a>).
-    <span class="branch">beala/main</span></p>
-
-  <h3 id="stay-off-when-charging">T1, X1, WisMesh Tag and T1000-E<a class="anchor" href="#stay-off-when-charging" aria-label="Copy link to this section">#</a></h3>
-  <p><strong>Stay off when plugged in.</strong> On mainline, plugging a switched-off node into a charger turns it on.
-    These builds stay off and just charge; press the button to turn on. Change it with
-    <code>set charger.wake on|off</code>. A node that switched itself off for low battery still comes back when charged.
-    <span class="branch">beala/charger-stay-off, beala/custom-defaults</span></p>
-
-  <h3 id="t1-t1000e-defaults">Heltec T1 and T1000-E<a class="anchor" href="#t1-t1000e-defaults" aria-label="Copy link to this section">#</a></h3>
-  <p><strong>Buzzer starts off</strong> on both, and the <strong>status LED starts off</strong> on the T1000-E.
-    Turn them back on with <code>set buzzer on</code> / <code>set led on</code>.
-    <span class="branch">beala/custom</span></p>
-
-  <h2 id="alerts">Buzzer, vibration, LED and charging commands<a class="anchor" href="#alerts" aria-label="Copy link to this section">#</a></h2>
-  <p>Send these from the companion app's command line. Each takes effect immediately and is saved. A board without
-    that part replies <code>Unknown command</code>.</p>
   <div class="table-wrap">
   <table>
-    <tr><th>Command</th><th>What it controls</th><th>Boards</th></tr>
-    <tr><td><code>get buzzer</code><br><code>set buzzer on|off</code></td><td>The buzzer</td><td>T1, T1000-E, X1, WisMesh Tag</td></tr>
-    <tr><td><code>get vibe</code><br><code>set vibe on|off</code></td><td>The vibration motor, separately from the buzzer. Like the buzzer, it only goes off for new messages while the app isn't connected</td><td>X1</td></tr>
-    <tr><td><code>get charger.wake</code><br><code>set charger.wake on|off</code></td><td>Whether plugging in a charger turns the node on (<code>off</code> on this site: it stays off and charges)</td><td>T1, X1, WisMesh Tag, T1000-E</td></tr>
-    <tr><td><code>get led</code><br><code>set led on|off</code></td><td>The status LED (heartbeat, unread messages, charging) and the flash of the TX LED when it transmits</td><td>All companion boards on this site</td></tr>
+    <tr><th>Feature</th><th>Turn on</th><th>Channel</th><th>Time away from the mesh</th></tr>
+    <tr><td><a href="#meshtastic">Meshtastic</a></td><td><code>mt on</code></td><td>Meshtastic LongFast</td><td>Only while a Meshtastic packet is arriving (up to 2 s for a LongFast text)</td></tr>
+    <tr><td><a href="#weather">Weather sensors</a></td><td><code>wx on</code></td><td>Weather</td><td>About 6 minutes to find sensors, then about 1%</td></tr>
+    <tr><td><a href="#aircraft">Aircraft</a></td><td><code>air on</code></td><td>Aircraft</td><td>10% (<code>set air.duty</code>)</td></tr>
+    <tr><td><a href="#airport-weather">Airport weather</a></td><td><code>metar on</code></td><td>Airport weather</td><td>10% (<code>set metar.duty</code>)</td></tr>
+    <tr><td><a href="#meters">Utility meters</a></td><td><code>meter on</code></td><td>Meters</td><td>10% while searching, under 1% once your meters are found</td></tr>
   </table>
   </div>
-  <p>Replies: <code>&gt; on</code> or <code>&gt; off</code> for <code>get</code>, <code>OK</code> for <code>set</code>.
-    The X1's triple-press still cycles buzzer and vibration modes, and the commands show the result.</p>
-
-  <h2 id="find-me">Find a lost radio<a class="anchor" href="#find-me" aria-label="Copy link to this section">#</a></h2>
-  <p>Make a radio beep so you can find it by ear, from the radio itself or from another one. Between two radios with
-    an LR2021 (such as two X1s) you can also measure how far apart they are.</p>
-
-  <h3 id="find-me-how">How to use it<a class="anchor" href="#find-me-how" aria-label="Copy link to this section">#</a></h3>
-  <ol>
-    <li><strong>Set it up once, before anything gets lost.</strong> You need two radios that have each other as contacts.
-      On the radio you might lose, run <code>set find.allow &lt;other radio's name&gt;</code>. Do the same the other way
-      round if either could get lost.</li>
-    <li><strong>Lost, but you can still reach it from the app</strong> (for example over Bluetooth): run
-      <code>find me</code> on it. It beeps for 2 minutes, even with the buzzer turned off, and vibrates on the X1.
-      Press its button or run <code>find me stop</code> to end it.</li>
-    <li><strong>Lost for real:</strong> on the other radio, run <code>find beep &lt;name&gt;</code>, wait a few seconds,
-      then <code>get find</code>. You should see <code>beeping for 120 s</code>. <code>find stop &lt;name&gt;</code>
-      silences it.</li>
-    <li><strong>Both radios have an LR2021 (X1, AB Labs XIAO and WisBlock NiceRF):</strong> run <code>find range &lt;name&gt;</code>, then <code>get find</code>, for
-      something like <code>42 m (+/- 4 m, 30/32 answers, -97 dBm)</code>. Move and repeat: if the number goes down,
-      you're getting closer.</li>
-  </ol>
-
-  <h3 id="find-me-commands">Commands<a class="anchor" href="#find-me-commands" aria-label="Copy link to this section">#</a></h3>
-  <p>From the companion app's command line.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>What it does</th><th>Boards</th></tr>
-    <tr><td><code>find me</code><br><code>find me &lt;seconds&gt;</code></td><td>Beep for 2 minutes, or 1 to 600 seconds</td><td>T1, X1, WisMesh Tag, T1000-E</td></tr>
-    <tr><td><code>find me stop</code></td><td>Stop beeping (the button does too)</td><td>T1, X1, WisMesh Tag, T1000-E</td></tr>
-    <tr><td><code>set find.allow &lt;name&gt;</code><br><code>set find.deny &lt;name&gt;</code><br><code>get find.allow</code></td><td>Let a contact make this radio beep and range to it, take that away, or list who's allowed (up to 8). They can't do anything else</td><td>All companion boards</td></tr>
-    <tr><td><code>find beep &lt;name&gt;</code><br><code>find stop &lt;name&gt;</code></td><td>Make another radio beep for 2 minutes, or stop it</td><td>All companion boards; the other radio needs a buzzer or vibration motor</td></tr>
-    <tr><td><code>find range &lt;name&gt;</code></td><td>Measure the distance to another radio</td><td>LR2021 to LR2021 (X1, AB Labs XIAO and WisBlock NiceRF)</td></tr>
-    <tr><td><code>set find.extended on</code><br><code>set find.extended off</code><br><code>get find.extended</code></td><td>Use extended ranging for <code>find range</code> (off by default). The distance stays right while the radios move, and it adds a rough relative speed: <code>closing at ~20 m/s</code>, <code>moving apart at ~40 m/s</code>, or <code>not moving fast</code>. Speed comes in steps of about 20&nbsp;m/s, so it shows vehicles, not walking. Both radios need this build</td><td>LR2021 to LR2021</td></tr>
-    <tr><td><code>get find</code></td><td>The latest answer, and how long ago it came</td><td>All companion boards</td></tr>
-  </table>
-  </div>
-
-  <h3 id="find-me-trouble">If it doesn't work<a class="anchor" href="#find-me-trouble" aria-label="Copy link to this section">#</a></h3>
-  <ul>
-    <li><code>nothing yet</code>: the lost radio didn't hear you. It has to be in range (through repeaters is fine for
-      beeping; ranging needs a direct path). Get closer and try again.</li>
-    <li><code>find: not allowed</code>: step 1 wasn't done on the lost radio.</li>
-    <li><code>old request ignored (is your clock set?)</code>: the radio you're using has the wrong time. Connect it to
-      the app so its clock gets set.</li>
-    <li><code>ranging didn't start: this radio was busy transmitting</code>: run <code>find range</code> again.
-      (Builds before 4&nbsp;Nov said <code>radio busy</code> here even when the radio was free; update both radios.)</li>
-    <li><code>ranging needs 902-928 MHz</code>: ranging uses a 500&nbsp;kHz wide signal, which only fits the US band
-      (also Canada, Australia, New Zealand).</li>
-  </ul>
-
-  <h3 id="find-me-technical">Technical details<a class="anchor" href="#find-me-technical" aria-label="Copy link to this section">#</a></h3>
-  <ul>
-    <li><strong>Requests</strong> are encrypted CLI messages to the target, like a direct message. The target only acts
-      on them from contacts on its allow list (or with remote CLI access), and only if the request is newer than the
-      last one it accepted from that contact, so recorded requests can't be replayed. The list is saved in the
-      <code>find</code> section of <code>/prefs.json</code>.</li>
-    <li><strong>Ranging</strong> uses the LR2021's round-trip time-of-flight mode: SF9, 500&nbsp;kHz, up to 32
-      exchanges in 2.5&nbsp;s, reporting the median. Command sequence and bench results from
-      <a href="https://github.com/beala/lr2021-re/blob/main/docs/ranging.md">beala/lr2021-re</a>. The distance offset
-      isn't calibrated, so expect it to be a few metres off; walls and bodies make it read longer.</li>
-    <li>While ranging, the lost radio is busy for 5&nbsp;s and the finder for up to 2.5&nbsp;s. Neither hears mesh
-      traffic in that time.</li>
-    <li><strong>Each ranging session uses a random address</strong>, sent only inside the encrypted reply, so other
-      radios can't easily answer in its place or range the lost radio while it listens. The ranging exchange itself
-      isn't encrypted, so a determined attacker could still fake the distance.</li>
-    <li><strong>Extended ranging</strong> runs two exchanges per measurement whose errors from relative motion are
-      opposite: their average gives the distance, their difference the speed. In normal mode, motion can throw the
-      distance off by tens of metres.</li>
-  </ul>
-  <p>Full write-up: <a href="https://github.com/beala/MeshCore/blob/beala/find-me/docs/find_me.md">docs/find_me.md</a>.
-    Source: <a href="https://github.com/beala/MeshCore/tree/beala/find-me"><code>beala/find-me</code></a>.</p>
-
-  <h2 id="car-repeater">Car repeater: sleep at home<a class="anchor" href="#car-repeater" aria-label="Copy link to this section">#</a></h2>
-  <p>The T1000-E repeater can live in your car on its battery alone. While the car is parked at home it stops
-    repeating and puts its radio and GPS to sleep, so the battery lasts. When you drive away it starts repeating again.</p>
-  <p><strong>How it knows it's home.</strong> You save your home Wi-Fi once. The T1000-E's LR1110 chip can listen
-    for Wi-Fi access points without joining them, so it needs no password. When the car has been still for 3 minutes,
-    it listens once, and if it hears your home Wi-Fi it goes to sleep. If not, it tries once more a minute later, then
-    every 15 minutes while the car stays put. While you're driving it doesn't scan at all.</p>
-  <p><strong>How it knows it's leaving.</strong> Its motion sensor wakes it when the car moves. It listens for home,
-    and after two misses 30 seconds apart it repeats again. If it still hears home (someone shut the car door), it
-    goes straight back to sleep. It also checks once an hour while asleep.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Situation</th><th>Wi-Fi scans</th></tr>
-    <tr><td>Driving, or stops under 3 minutes</td><td>None</td></tr>
-    <tr><td>Parked away from home</td><td>2 in the first 4 minutes, then 4 an hour</td></tr>
-    <tr><td>Parked at home, asleep</td><td>1 an hour, plus 1 when the car is bumped (at most 1 every 2 minutes)</td></tr>
-  </table>
-  </div>
-  <p><strong>Admin while it's asleep.</strong> A sleeping repeater can't hear the mesh, so remote admin doesn't reach
-    it. Press its button: the radio stays on for 10 minutes, then sleeps again if it's still home.</p>
-
-  <h3 id="car-repeater-setup">Setting it up<a class="anchor" href="#car-repeater-setup" aria-label="Copy link to this section">#</a></h3>
-  <ol>
-    <li>Flash <strong>Repeater</strong> for the SenseCAP T1000-E.</li>
-    <li>Park at home, connect over USB (or remote admin), and run <code>geo home set</code>. It listens three times
-      and saves the home access points it heard strongly, up to 8.</li>
-    <li>Check them with <code>geo home</code>. If one is missing, run <code>geo home add</code> somewhere else, for
-      example nearer the garage.</li>
-    <li>Turn it on: <code>geo on</code>. <code>geo</code> shows what it's doing, for example
-      <code>home, 3 home APs, radio asleep 712s, scan in 190s</code>.</li>
-  </ol>
-
-  <h3 id="car-repeater-why-wifi">Why Wi-Fi and not GPS?<a class="anchor" href="#car-repeater-why-wifi" aria-label="Copy link to this section">#</a></h3>
-  <p>The T1000-E has a GPS, so it might seem the obvious way to tell when the car is home. It isn't, for three reasons:</p>
-  <ul>
-    <li><strong>GPS often can't see the sky where you park.</strong> In a garage, under a carport or tight against the
-      house, GPS gets a weak signal or none at all. Then it would never know it's home, and it would never sleep.
-      Your home Wi-Fi reaches into the garage fine; that's what it's for.</li>
-    <li><strong>GPS costs more battery than it saves.</strong> To get a position, the GPS has to run for anywhere from
-      several seconds to minutes, and longer when the signal is weak. A Wi-Fi scan takes about a second and a half.
-      The whole point is to save battery while parked, so the check has to be cheap.</li>
-    <li><strong>Wi-Fi answers the exact question.</strong> GPS gives a position, and the repeater would then have to
-      decide whether that position is close enough to home. Hearing your own access points answers "am I home?"
-      directly, and it works the same wherever the car is parked, without saving any coordinates.</li>
-  </ul>
-  <p>The GPS isn't used by the geofence at all.</p>
-
-  <h3 id="car-repeater-routing">Routing only for you<a class="anchor" href="#car-repeater-routing" aria-label="Copy link to this section">#</a></h3>
-  <p>A repeater that moves is bad for direct routing. Someone's phone learns a route through it, the car drives off,
-    and the route breaks. So the car repeater only routes for its admins: anyone who has logged in to it with the admin
-    password, or been given admin with <code>setperm</code>.</p>
-  <ul>
-    <li><strong>For everyone:</strong> adverts, channel messages and flood ACKs. None of these ever become a route.</li>
-    <li><strong>Only to or from an admin:</strong> DMs, logins and remote admin of other radios, status and telemetry
-      requests, and the replies that set up a route. Flooded or direct.</li>
-    <li><strong>Logging in to the car itself</strong> works for anyone, as always.</li>
-  </ul>
-  <p>So the car only shows up in routes that start or end at you. Those break when the car moves anyway, because your
-    phone is in it, and nobody else's routes are affected. DMs carry only a 1-byte hash of each end's key, so about 1
-    in 256 other radios look like an admin and get routed too; logins carry the full key and are matched exactly. With
-    no admins saved, it routes for nobody.</p>
-
-  <h3 id="car-repeater-commands">Commands<a class="anchor" href="#car-repeater-commands" aria-label="Copy link to this section">#</a></h3>
-  <p>From the repeater's command line, over USB or remote admin.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>What it does</th></tr>
-    <tr><td><code>geo</code></td><td>State (off, away, home, leaving), saved access points, whether the radio is on, when the next scan is</td></tr>
-    <tr><td><code>geo on</code><br><code>geo off</code></td><td>Turn it on (needs saved home access points) or off</td></tr>
-    <tr><td><code>geo home</code></td><td>The saved access points</td></tr>
-    <tr><td><code>geo home set [dBm]</code><br><code>geo home add [dBm]</code></td><td>Listen three times and save (or add) the home access points at least as strong as <code>dBm</code>: default -75, from -100 to -20</td></tr>
-    <tr><td><code>geo home clear</code></td><td>Forget the home access points</td></tr>
-    <tr><td><code>geo still [s]</code></td><td>How long the car must be still before it checks for home. Default 180&nbsp;s</td></tr>
-    <tr><td><code>geo check [min]</code></td><td>How often it checks while asleep at home. Default 60&nbsp;min</td></tr>
-    <tr><td><code>geo awake [min]</code></td><td>How long a button press keeps the radio on. Default 10&nbsp;min</td></tr>
-    <tr><td><code>geo force home|away|auto</code></td><td>Stay asleep, or stay awake, without scanning; <code>auto</code> goes back to normal</td></tr>
-    <tr><td><code>geo scan</code></td><td>Scan now and say whether home was heard</td></tr>
-    <tr><td><code>geo log</code></td><td>The last 48 events with uptime, signal and battery</td></tr>
-    <tr><td><code>geo stats</code></td><td>Counts since boot: scans, hits, misses, state changes, motion, button, time asleep</td></tr>
-    <tr><td><code>set route admins</code><br><code>set route all</code></td><td>Route only for admins (the default here), or for everyone like any other repeater. <code>get route</code> shows which</td></tr>
-  </table>
-  </div>
-  <p>Settings survive reboots and firmware updates. More detail in
-    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/car_geofence.md">docs/car_geofence.md</a>.
-    <span class="branch">beala/main</span></p>
-
-  <h2 id="flood-retry">Flood retry<a class="anchor" href="#flood-retry" aria-label="Copy link to this section">#</a></h2>
-  <p>When you send a message, your radio listens for the next repeater passing it on. If it hears nothing within
-    about 2.5 seconds, it sends the same packet again, byte for byte, down to the timestamp. That covers channel
-    messages, messages to contacts it doesn't have a path to yet, and direct messages that follow a path through
-    repeaters. For a direct message, a lost hop is fixed in a few seconds instead of waiting for the app to time
-    out and retry.</p>
-  <p>That's safe because every radio and repeater remembers the messages it has seen and drops repeats of them. A
-    repeater that got the first copy ignores the resend, and so do the radios that showed you the message. A repeater
-    that missed the first copy treats the resend as new and passes it on. So the resend only fixes the case where
-    the first hop was lost, and costs one extra transmission when it wasn't needed.</p>
-  <p>On a repeater it works the same way for messages it forwards: if it doesn't hear the next hop pass a message
-    on, it sends its copy again. That helps on every hop of a direct route, and where one repeater is the only link
-    between two areas. It's off by default. Adverts are never resent, and a resend is skipped while the repeater has
-    other packets waiting. A repeater at the edge of the mesh, with nobody further out, would resend every channel
-    message once, so leave it off there.</p>
-
-  <h3 id="flood-retry-commands">Commands<a class="anchor" href="#flood-retry-commands" aria-label="Copy link to this section">#</a></h3>
-  <p>From the companion app's command line, or a repeater's command line (USB or remote admin).</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>What it does</th></tr>
-    <tr><td><code>get flood.retry</code></td><td>How many resends, and the wait</td></tr>
-    <tr><td><code>set flood.retry 0</code> to <code>3</code><br><code>set flood.retry off</code></td><td>How many times to resend if nothing is heard. Companions start at 1, repeaters at 0 (off)</td></tr>
-    <tr><td><code>set flood.retry.wait &lt;ms&gt;</code><br><code>set flood.retry.wait auto</code></td><td>How long to wait for a repeat, 500 to 30000&nbsp;ms. <code>auto</code> (the default) is 1&nbsp;second plus 8 times the message's airtime, about 2.5&nbsp;s at SF7 / 62.5&nbsp;kHz</td></tr>
-    <tr><td><code>get flood.retry.stats</code></td><td>Counts since boot, for example <code>watched 18, echoed 15 (9 after a resend), resends 12, no echo 3, skipped 0</code>. "After a resend" means the first send didn't get through and the resend did</td></tr>
-  </table>
-  </div>
-  <p>Adverts, traces, and the last hand-off to the recipient are never resent: nobody passes those on, so there's
-    no repeat to listen for. More detail and bench results are in
-    <a href="https://github.com/beala/MeshCore/blob/beala/flood-retry/docs/flood_retry.md">docs/flood_retry.md</a>.</p>
-
-  <h2 id="repeater-clock">Repeater clock<a class="anchor" href="#repeater-clock" aria-label="Copy link to this section">#</a></h2>
-  <p>A repeater sits on a roof or a hill for months with nobody setting its clock. That clock runs on a small
-    crystal that is off by tens of parts per million and moves with temperature: the board measured lost over a
-    second a day indoors, and outdoors it is worse. The repeater builds for the two AB Labs LR2021 boards correct it,
-    with nothing to set up. The correction only changes how fast the clock runs. The radio's frequency is never moved.</p>
-  <p>It uses the best of three references it has:</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Reference</th><th>How</th><th>Left over (measured against GPS)</th></tr>
-    <tr><td>The radio's crystal</td><td>The LR2021's crystal is temperature compensated and far steadier than the clock's. The clock is compared with it every 30 seconds. Nothing is sent or received</td><td>About 0.1&nbsp;ppm: 0.009&nbsp;s a day</td></tr>
-    <tr><td>The mesh</td><td>Every packet heard says how far the sender's crystal is from this one. The middle of all the radios heard in the last hour (at least 5) is taken as right</td><td>About 0.16&nbsp;ppm: 0.014&nbsp;s a day. It also catches a radio crystal that is itself well off</td></tr>
-    <tr><td>Pager transmitters (US)</td><td>FLEX paging networks send frames on a grid locked to GPS. The repeater listens to a pager channel for about 4 seconds every 20 minutes and times the frames</td><td>About 0.01&nbsp;ppm: under a millisecond a day</td></tr>
-  </table>
-  </div>
-  <p>The first two are on from the start. The pager one is off until you give it a channel, because it takes the
-    radio away from the mesh for 0.3% of the time and the channel differs from place to place. In the US the
-    channels are around 929 to 932&nbsp;MHz; a site such as RadioReference lists the ones near you. A channel that
-    never gives a frame in a day is dropped, so a wrong guess costs nothing for long.</p>
-
-  <h3 id="repeater-clock-time">Setting the time from pager frames<a class="anchor" href="#repeater-clock-time" aria-label="Copy link to this section">#</a></h3>
-  <p>Pager frames also say what time it is: every frame carries its place in the hour, and some carry the date and
-    time. With <code>set clk.time on</code> the repeater sets its clock from them, so one that reboots, or loses
-    power, gets the right time back by itself. On the bench that set the clock to within a millisecond of GPS.</p>
-  <ul>
-    <li>After a reboot the clock comes back a few seconds behind and the next frame fixes it, within a few minutes.</li>
-    <li>After a power cut or a firmware update it needs a frame with the date and time. How long that takes is up to
-      the pager network: the one measured sent them for an hour or two at a stretch with hours between, so it took
-      from minutes to most of a night.</li>
-    <li>While the clock needs the time the repeater listens for about a second more every 4 minutes; once it is set,
-      once an hour.</li>
-    <li>Off by default. Pager signals aren't signed (neither is GPS): faking one takes a transmitter on a licensed
-      paging channel within range of the repeater.</li>
-  </ul>
-
-  <h3 id="repeater-clock-flash">What it writes to flash<a class="anchor" href="#repeater-clock-flash" aria-label="Copy link to this section">#</a></h3>
-  <p>Flash memory wears a little each time it is erased, so the repeater saves as little as it can: the time every
-    6 hours (so a power cut can't put the clock back further than that), and its correction when that has changed,
-    at most every 6 hours. That is 4 to 8 small saves a day.</p>
-  <ul>
-    <li><strong>AB Labs XIAO nRF52 LR2021:</strong> saved to the XIAO's separate 2&nbsp;MB flash chip, which is
-      rated for 100,000 erases. At this rate the busiest spot would take over 20 years to get there.</li>
-    <li><strong>AB Labs WisBlock NiceRF LR2021:</strong> saved to the nRF52's own flash, the only flash that board
-      has, rated for 10,000 erases a page. By the filesystem's code the busiest page is erased 12 to 24 times a day,
-      which reaches the rating in 1 to 2 years. The rating is a guaranteed minimum and chips usually go well past
-      it. For scale, a companion radio rewrites its whole contact list after every advert it hears from a contact,
-      hundreds of times a day on a busy mesh.</li>
-  </ul>
-  <p>Neither chip keeps a wear count, so these figures come from the code and haven't been counted on a board. The
-    working is in <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clock_calibration.md#flash-writes">docs/clock_calibration.md</a>.</p>
-
-  <h3 id="repeater-clock-commands">Commands<a class="anchor" href="#repeater-clock-commands" aria-label="Copy link to this section">#</a></h3>
-  <p>From the repeater's command line (USB or remote admin).</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>What it does</th></tr>
-    <tr><td><code>get clk.cal</code></td><td>The clock's error, the reference in use and each one's estimate, for example <code>&gt; flex: -15.412 ppm, flex | radio -15.673 (20/0) | off +0.261 | mesh +0.006 (10) | flex +0.261</code></td></tr>
-    <tr><td><code>set clk.cal off|radio|mesh|flex</code></td><td>The best reference allowed. Starts at <code>mesh</code>; <code>off</code> stops correcting</td></tr>
-    <tr><td><code>set clk.flex &lt;MHz&gt;</code><br><code>set clk.flex off</code></td><td>The pager channel to listen to, for example <code>set clk.flex 929.9375</code>. Use <code>set clk.cal flex</code> with it</td></tr>
-    <tr><td><code>get clk.flex</code></td><td>The channel, how many listens caught a frame, and the signal strength</td></tr>
-    <tr><td><code>set clk.flex.every &lt;min&gt;</code></td><td>Minutes between listens (20 to start with)</td></tr>
-    <tr><td><code>set clk.time on|off</code></td><td>Set the clock from pager frames</td></tr>
-    <tr><td><code>get clk.time</code></td><td>Whether the clock is set, the last frame's number and how far the clock was from it</td></tr>
-  </table>
-  </div>
-  <p>A strong transmitter a few metres from the repeater's antenna covers some pager frames. The correction rides
-    through that; setting the time takes longer. LR2021 only: the method needs that chip's running count of its
-    crystal. More detail and the measurements are in
-    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clock_calibration.md">docs/clock_calibration.md</a>.</p>
-
-  <h2 id="clone-takeover">One key, several radios<a class="anchor" href="#clone-takeover" aria-label="Copy link to this section">#</a></h2>
-  <p>You can load the same private key onto more than one companion, say one at home and one you carry, and both
-    show your messages. With more than one switched on, a message that arrives by flood reaches each of them and
-    each replies. The sender gets two replies and two paths, keeps the last, and sends its direct messages to that
-    one radio from then on.</p>
-  <p>With this firmware, one radio can take over as the main radio. The others become backups: they still show
-    the messages they hear, but send no acknowledgement, path or response. Senders only ever hear from the main
-    radio, however far apart your radios are. If the main radio is off or out of range, nothing answers and the
-    sender sees the message fail, so take over on the radio you have with you. If you send a message from a
-    backup, its console offers to make it the main radio.</p>
-
-  <h3 id="clone-copy">Copy a radio<a class="anchor" href="#clone-copy" aria-label="Copy link to this section">#</a></h3>
-  <p>To set up a second radio with your key, copy your radio onto it: key, contacts, channels, encryption policies
-    and settings. Put the two radios next to each other. On the new radio send <code>clone receive</code>: it
-    shows a 6-digit code and waits 5 minutes. Then, on the radio you're copying, send <code>clone send</code>
-    and the code. A few seconds later it says "Copied to the other radio: 17 KB in 1.5 s over FLRC", and the new
-    radio restarts with your key as a backup. The radio you copied from becomes the main radio. The new radio keeps
-    its own transmit power, receiver gain, BLE PIN and GPS settings. Each radio needs an LR2021 or an SX1262, in
-    any mix.</p>
-  <p>The code protects the copy with CPace, a password-authenticated key exchange (IRTF CFRG, X25519). Someone
-    listening can't test guesses of the code, and a radio pretending to be the other one gets one guess. The radios
-    start in GFSK (250 kbps), which both chips have, on 920 MHz in the US. Two LR2021s then move to the LR2021's
-    faster FLRC mode (1.3 Mbps). The data is encrypted with ChaCha20-Poly1305, and the new radio checks the whole
-    copy before replacing anything, so a failed copy leaves it as it was.</p>
-
-  <h3 id="radio-console">The Radio console contact<a class="anchor" href="#radio-console" aria-label="Copy link to this section">#</a></h3>
-  <p>Every radio with this firmware adds a contact called <strong>Radio console</strong> to the app. It isn't a
-    real node, and messages to it never go on air: the radio runs them as commands and replies in the same chat.
-    Send <code>help</code> to start. Commands aren't case sensitive. Other radio commands work there too, such as <code>get flood.retry</code>, so
-    you can use them from an app that has no command line.</p>
-  <p>The console also tells you things. When your radio hears another radio with your key, it posts: "Another
-    radio with this key is active: it sent to Bob. Make this the main radio, so the others stay quiet? Reply
-    "yes"."</p>
-
-  <h3 id="clone-takeover-commands">Commands<a class="anchor" href="#clone-takeover-commands" aria-label="Copy link to this section">#</a></h3>
-  <p>Send these to the Radio console contact, or from the companion app's command line.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>What it does</th></tr>
-    <tr><td><code>takeover</code></td><td>Make this the main radio. It floods a short claim only radios with your key can read; each of them becomes a backup and says so in its console</td></tr>
-    <tr><td><code>yes</code></td><td>Accept the takeover the console just offered</td></tr>
-    <tr><td><code>clone</code></td><td>This radio's role, how many messages it left unanswered as a backup, and when another radio with the key was last heard</td></tr>
-    <tr><td><code>clone off</code></td><td>Answer as normal again</td></tr>
-    <tr><td><code>clone receive</code></td><td>On a new radio: wait 5 minutes to become a copy of another radio, and show the code</td></tr>
-    <tr><td><code>clone send &lt;code&gt;</code></td><td>Copy this radio to the one next to it showing the code. Add <code>gfsk</code> to both commands to keep two LR2021s in GFSK</td></tr>
-    <tr><td><code>clone stop</code></td><td>End a copy that's running</td></tr>
-  </table>
-  </div>
-  <p>The role is saved and survives a reboot. A radio that was off during the takeover doesn't know about it; the
-    main radio offers to send the takeover again when it hears that radio reply. Senders keep one path for your
-    key, to the main radio; a backup elsewhere only gets messages that come by flood. Messages you send from one radio don't show up on the others. More detail and
-    bench results are in
-    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clone_takeover.md">docs/clone_takeover.md</a>.</p>
-
-  <h2 id="ble-sync">Faster Bluetooth sync<a class="anchor" href="#ble-sync" aria-label="Copy link to this section">#</a></h2>
-  <p>When the app connects, it fetches everything the radio kept for it, one item at a time: each message, each
-    channel, each contact. Each one is a trip from the phone to the radio and back, so how fast the Bluetooth link
-    answers decides how long a backlog takes. The radio now asks the phone for a faster link while the app is busy, and for the usual slower,
-    battery-saving one after 15 seconds of quiet. Nothing to set up.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Firmware</th><th>Per message</th><th>100 messages</th></tr>
-    <tr><td>Before</td><td>223 ms</td><td>22.5 s</td></tr>
-    <tr><td>Now</td><td>66 ms</td><td>6.7 s</td></tr>
-  </table>
-  </div>
-  <p>Measured on an X1 with an iPhone. Another phone may give a different link; the test below shows what yours
-    gives. Loading channels and contacts on connect should get faster the same way (not measured yet).</p>
-
-  <h3 id="ble-sync-test">Testing it<a class="anchor" href="#ble-sync-test" aria-label="Copy link to this section">#</a></h3>
-  <p>The test commands are off until you turn them on, and off again after the radio restarts.</p>
-  <ol>
-    <li>Send <code>set dbg on</code> to the Radio console contact.</li>
-    <li>Make a channel just for testing (a private channel with its own key), open it, and send
-      <code>/fill 100</code>.</li>
-    <li>Close the app or turn off Bluetooth on the phone. The radio adds 100 test messages to that channel. Nothing
-      goes on air.</li>
-    <li>Reconnect. When the app has them all, the Radio console posts how long it took, for example:
-      <code>SYNC: 100 messages in 6675 ms (66 ms each: radio 0, phone+link 65). Link: interval 15.00 ms, latency 0, MTU 247 (fast asked)</code></li>
-  </ol>
-  <p><em>radio</em> is how long the radio took to answer each request, <em>phone+link</em> the rest of each round
-    trip, and <em>Link</em> the Bluetooth link the phone gave. Only syncs of 10 or more messages are reported.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>Where</th><th>What it does</th></tr>
-    <tr><td><code>get dbg</code><br><code>set dbg on|off</code></td><td>Radio console or the app's command line</td><td>Test aids: SYNC notes in the Radio console, and <code>/fill</code> in channels. Off at power-on</td></tr>
-    <tr><td><code>/fill &lt;n&gt;</code></td><td>Channel, with <code>dbg</code> on</td><td>n test messages in this channel when the app next disconnects (up to 256). <code>/fill 0</code> cancels, <code>/fill</code> shows what's waiting</td></tr>
-  </table>
-  </div>
-  <p>More detail is in
-    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/ble_sync.md">docs/ble_sync.md</a>.</p>
-
-  <h2 id="ble-power">Bluetooth power<a class="anchor" href="#ble-power" aria-label="Copy link to this section">#</a></h2>
-  <p>How far your phone can be from the radio depends on how strongly each side transmits. nRF52 radios used to
-    transmit Bluetooth at +4 dBm; the nRF52840 chip in all of them goes to +8, so they now use +8. Every 6 dB
-    roughly doubles the range in the open, so 4 dB gives about one and a half times the range. It costs a little battery only while the
-    radio is actually transmitting to the phone.</p>
-  <p>This matters most on the AB Labs XIAO LR2021. The XIAO sits flat on the radio board, so its small Bluetooth
-    antenna is close to the board's copper, and that costs signal. Side by side with a XIAO on Seeed's SX1262 board,
-    both at +4 dBm, it came in 6 to 11 dB weaker, wherever it was placed and whichever way it faced. At +8 dBm it
-    makes up about 4 dB of that.</p>
-  <p>The T1000-E, X1 and ThinkNode M3 and M4 keep 0 dBm, as their makers set it, to save battery. Raise it with
-    <code>set ble.tx 8</code> if the phone loses the radio too easily.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>What it does</th></tr>
-    <tr><td><code>get ble.tx</code></td><td>The power in use, for example <code>&gt; 8 dBm (default)</code></td></tr>
-    <tr><td><code>set ble.tx &lt;dBm&gt;</code></td><td>-40 to 8. The radio uses the nearest step at or below: -40, -20, -16, -12, -8, -4, 0, 2, 3, 4, 5, 6, 7, 8. Takes effect at once and is saved</td></tr>
-    <tr><td><code>set ble.tx default</code></td><td>Back to the board's default (8, or 0 on the boards above)</td></tr>
-  </table>
-  </div>
-  <p>nRF52 boards only (T1, X1, WisMesh Tag, T1000-E and both AB Labs boards). Send the commands from the companion
-    app's command line.</p>
-
-  <h2 id="chat-commands">Commands in a chat<a class="anchor" href="#chat-commands" aria-label="Copy link to this section">#</a></h2>
-  <p>A message that starts with <code>/</code> in a DM or a channel isn't sent. Your radio runs it as a command
-    for that chat, and the reply shows in the same chat, starting with &#9881; so it doesn't read as something the
-    contact wrote. Nobody else sees the command or the reply. Send <code>/help</code> in a chat to see what works
-    there. To send text that starts with <code>/</code>, type <code>//</code>.</p>
-  <div class="table-wrap">
-  <table>
-    <tr><th>Command</th><th>Where</th><th>What it does</th></tr>
-    <tr><td><code>/help</code></td><td>DM, channel</td><td>List the commands for this chat</td></tr>
-    <tr><td><code>/range</code></td><td>DM</td><td>Measure the distance to this contact (two LR2021 radios, see <a href="#find-me">Find me</a>). The answer shows a few seconds later</td></tr>
-    <tr><td><code>/beep</code>, <code>/beep stop</code></td><td>DM</td><td>Make this contact's radio beep, if they've allowed you, or stop it</td></tr>
-    <tr><td><code>/crypto</code></td><td>DM, channel</td><td>Show the <a href="#encryption">encryption</a> used with this contact or on this channel</td></tr>
-    <tr><td><code>/crypto legacy</code>, <code>v2</code>, <code>v2only</code></td><td>DM, channel</td><td>Change it</td></tr>
-    <tr><td><code>/path</code></td><td>DM</td><td>Show the route to this contact: flood, direct, or the repeaters it goes through</td></tr>
-    <tr><td><code>/path reset</code></td><td>DM</td><td>Forget the route, so the next message goes by flood and finds a new one</td></tr>
-    <tr><td><code>/fill &lt;n&gt;</code></td><td>Channel</td><td>Only after <code>set dbg on</code>: test messages for <a href="#ble-sync-test">timing a sync</a></td></tr>
-  </table>
-  </div>
-  <p>Commands only run when you type them in your own app: a <code>/</code> message someone sends you is shown as
-    text. More detail is in
-    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/chat_commands.md">docs/chat_commands.md</a>.</p>
 
   <h2 id="meshtastic">Meshtastic channel<a class="anchor" href="#meshtastic" aria-label="Copy link to this section">#</a></h2>
   <p>A radio with an LR2021 (X1, AB Labs XIAO and WisBlock NiceRF) can listen to a Meshtastic channel as well as MeshCore. Meshtastic
@@ -958,6 +435,7 @@
   </div>
   <p>Full write-up: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/utility_meters.md">docs/utility_meters.md</a>.</p>
 
+  <div class="part" id="part-messages">Messages</div>
   <h2 id="damaged">Damaged packets<a class="anchor" href="#damaged" aria-label="Copy link to this section">#</a></h2>
   <p>A packet that arrives with a few bad bits fails the radio's checksum, and MeshCore throws it away. With
     <code>dmg on</code>, a companion keeps it and reads what came through. The messages show in the MeshCore app as
@@ -1002,62 +480,492 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   <p>On the bench, near the edge of range, 6 in 10 pieces of damaged packets came through. Full write-up:
     <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/damaged_packets.md">docs/damaged_packets.md</a>.</p>
 
-  <h2 id="fingerprints">Telling radios apart by frequency<a class="anchor" href="#fingerprints" aria-label="Copy link to this section">#</a></h2>
-  <p>No two radios transmit on exactly the same frequency. Each one's crystal is a little off, by an amount that stays
-    about the same for that radio, and the LR2021 measures it on every packet it hears. So the reading works as a rough
-    fingerprint: an LR2021 companion keeps a table of the radios around it, one row each, even ones that share an ID.</p>
-  <pre><code>&gt; 4 radios; 88a1 Hilltop: -1125Hz ~2, 240, 2m; 4c07 Sender: -390Hz ~2, 6, 7m; 4c (not 4c07): +23Hz ~9, 12, 5s; 7a: +310Hz ~4, 40, 1m</code></pre>
-  <p>Per radio: its ID, its usual frequency error, how far its readings stray from that (<code>~2</code>: &plusmn;2&nbsp;Hz),
-    how many packets were put under it, and when it was last heard. Most heard first.</p>
-  <ul>
-    <li><strong>Which radio a packet came from.</strong> The ID is the radio that passed the packet to you: the last
-      repeater in a flood packet's path, or the sender of an advert heard directly. A packet goes under the row whose ID
-      fits and whose frequency is within 40&nbsp;Hz (more for a radio whose readings scatter). One that fits no row
-      starts a new one.</li>
-    <li><strong>Named only when certain.</strong> A 1-byte ID is shared by 1 in 256 radios, so a radio heard only by its
-      first byte shows just that byte. It gets 2 or 3 bytes and a contact's name once a signed advert, or a packet with
-      2 or more bytes of ID, confirms it at the same frequency.</li>
-    <li><strong>Radios that share an ID.</strong> <code>4c (not 4c07)</code> is a radio heard as <code>4c</code>, but
-      413&nbsp;Hz away from 4c07 Sender: a different radio that happens to share the byte.</li>
-    <li><strong>Drift.</strong> A radio's frequency moves with heat, up to about 150&nbsp;Hz after a few minutes of
-      sending. Each row follows its radio as it drifts, learning only from packets whose ID fits that row alone. Weak
-      packets (below &minus;5&nbsp;dB SNR) are matched but never learned from: their readings scatter, and some are a
-      whole 488&nbsp;Hz step off.</li>
-    <li><strong>Damaged packets.</strong> A <a href="#damaged">damaged packet</a> that gives less than 2 bytes of ID,
-      or none, is put under the one named radio its ID and frequency fit, shown with a <code>~</code>
-      (<code>~88a1 Hilltop: [advert, -9dB] ...</code>). <code>get dmg.from</code> counts it there too.</li>
-    <li><strong>The app.</strong> The <a href="/app/">fluxcore app</a>'s Radios tab draws every radio as a band on one
-      frequency axis (radios sharing a first ID byte outlined, unconfirmed ones dashed), with each radio's drift since
-      the app connected.</li>
-  </ul>
-  <p>The table keeps 16 radios and starts empty at each boot. When it's full, the one heard least lately goes, an
-    unnamed one before a named one.</p>
+  <h2 id="flood-retry">Flood retry<a class="anchor" href="#flood-retry" aria-label="Copy link to this section">#</a></h2>
+  <p>When you send a message, your radio listens for the next repeater passing it on. If it hears nothing within
+    about 2.5 seconds, it sends the same packet again, byte for byte, down to the timestamp. That covers channel
+    messages, messages to contacts it doesn't have a path to yet, and direct messages that follow a path through
+    repeaters. For a direct message, a lost hop is fixed in a few seconds instead of waiting for the app to time
+    out and retry.</p>
+  <p>That's safe because every radio and repeater remembers the messages it has seen and drops repeats of them. A
+    repeater that got the first copy ignores the resend, and so do the radios that showed you the message. A repeater
+    that missed the first copy treats the resend as new and passes it on. So the resend only fixes the case where
+    the first hop was lost, and costs one extra transmission when it wasn't needed.</p>
+  <p>On a repeater it works the same way for messages it forwards: if it doesn't hear the next hop pass a message
+    on, it sends its copy again. That helps on every hop of a direct route, and where one repeater is the only link
+    between two areas. It's off by default. Adverts are never resent, and a resend is skipped while the repeater has
+    other packets waiting. A repeater at the edge of the mesh, with nobody further out, would resend every channel
+    message once, so leave it off there.</p>
 
-  <h3 id="fingerprints-commands">Commands<a class="anchor" href="#fingerprints-commands" aria-label="Copy link to this section">#</a></h3>
-  <p>From the companion app's command line. Other radios reply <code>Unknown command</code>.</p>
+  <h3 id="flood-retry-commands">Commands<a class="anchor" href="#flood-retry-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>From the companion app's command line, or a repeater's command line (USB or remote admin).</p>
   <div class="table-wrap">
   <table>
     <tr><th>Command</th><th>What it does</th></tr>
-    <tr><td><code>get nodes.freq [n]</code></td><td>The table above. <code>n</code> skips the first <code>n</code> radios, for when they don't fit one reply</td></tr>
-    <tr><td><code>nodes.freq reset</code></td><td>Clear the table</td></tr>
-    <tr><td><code>get radio.freq [n]</code></td><td>The last 16 packets' readings, one per packet: its number, the frequency error in Hz, SNR&nbsp;&times;&nbsp;4, its first byte, the radio it came from (<code>?</code> unknown), the first 4 bytes of its payload, and <code>!</code> if it failed its CRC. With <code>n</code>, only packets numbered <code>n</code> and after, so a script can poll without missing any</td></tr>
-    <tr><td><code>get nodes.list [n]</code></td><td>The table as numbers, a page at a time, for apps</td></tr>
+    <tr><td><code>get flood.retry</code></td><td>How many resends, and the wait</td></tr>
+    <tr><td><code>set flood.retry 0</code> to <code>3</code><br><code>set flood.retry off</code></td><td>How many times to resend if nothing is heard. Companions start at 1, repeaters at 0 (off)</td></tr>
+    <tr><td><code>set flood.retry.wait &lt;ms&gt;</code><br><code>set flood.retry.wait auto</code></td><td>How long to wait for a repeat, 500 to 30000&nbsp;ms. <code>auto</code> (the default) is 1&nbsp;second plus 8 times the message's airtime, about 2.5&nbsp;s at SF7 / 62.5&nbsp;kHz</td></tr>
+    <tr><td><code>get flood.retry.stats</code></td><td>Counts since boot, for example <code>watched 18, echoed 15 (9 after a resend), resends 12, no echo 3, skipped 0</code>. "After a resend" means the first send didn't get through and the resend did</td></tr>
+  </table>
+  </div>
+  <p>Adverts, traces, and the last hand-off to the recipient are never resent: nobody passes those on, so there's
+    no repeat to listen for. More detail and bench results are in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/flood_retry.md">docs/flood_retry.md</a>.</p>
+
+  <h2 id="chat-commands">Commands in a chat<a class="anchor" href="#chat-commands" aria-label="Copy link to this section">#</a></h2>
+  <p>A message that starts with <code>/</code> in a DM or a channel isn't sent. Your radio runs it as a command
+    for that chat, and the reply shows in the same chat, starting with &#9881; so it doesn't read as something the
+    contact wrote. Nobody else sees the command or the reply. Send <code>/help</code> in a chat to see what works
+    there. To send text that starts with <code>/</code>, type <code>//</code>.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>Where</th><th>What it does</th></tr>
+    <tr><td><code>/help</code></td><td>DM, channel</td><td>List the commands for this chat</td></tr>
+    <tr><td><code>/range</code></td><td>DM</td><td>Measure the distance to this contact (two LR2021 radios, see <a href="#find-me">Find me</a>). The answer shows a few seconds later</td></tr>
+    <tr><td><code>/beep</code>, <code>/beep stop</code></td><td>DM</td><td>Make this contact's radio beep, if they've allowed you, or stop it</td></tr>
+    <tr><td><code>/crypto</code></td><td>DM, channel</td><td>Show the <a href="#encryption">encryption</a> used with this contact or on this channel</td></tr>
+    <tr><td><code>/crypto legacy</code>, <code>v2</code>, <code>v2only</code></td><td>DM, channel</td><td>Change it</td></tr>
+    <tr><td><code>/path</code></td><td>DM</td><td>Show the route to this contact: flood, direct, or the repeaters it goes through</td></tr>
+    <tr><td><code>/path reset</code></td><td>DM</td><td>Forget the route, so the next message goes by flood and finds a new one</td></tr>
+    <tr><td><code>/fill &lt;n&gt;</code></td><td>Channel</td><td>Only after <code>set dbg on</code>: test messages for <a href="#ble-sync-test">timing a sync</a></td></tr>
+  </table>
+  </div>
+  <p>Commands only run when you type them in your own app: a <code>/</code> message someone sends you is shown as
+    text. More detail is in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/chat_commands.md">docs/chat_commands.md</a>.</p>
+
+  <h2 id="clone-takeover">One key, several radios<a class="anchor" href="#clone-takeover" aria-label="Copy link to this section">#</a></h2>
+  <p>You can load the same private key onto more than one companion, say one at home and one you carry, and both
+    show your messages. With more than one switched on, a message that arrives by flood reaches each of them and
+    each replies. The sender gets two replies and two paths, keeps the last, and sends its direct messages to that
+    one radio from then on.</p>
+  <p>With this firmware, one radio can take over as the main radio. The others become backups: they still show
+    the messages they hear, but send no acknowledgement, path or response. Senders only ever hear from the main
+    radio, however far apart your radios are. If the main radio is off or out of range, nothing answers and the
+    sender sees the message fail, so take over on the radio you have with you. If you send a message from a
+    backup, its console offers to make it the main radio.</p>
+
+  <h3 id="clone-copy">Copy a radio<a class="anchor" href="#clone-copy" aria-label="Copy link to this section">#</a></h3>
+  <p>To set up a second radio with your key, copy your radio onto it: key, contacts, channels, encryption policies
+    and settings. Put the two radios next to each other. On the new radio send <code>clone receive</code>: it
+    shows a 6-digit code and waits 5 minutes. Then, on the radio you're copying, send <code>clone send</code>
+    and the code. A few seconds later it says "Copied to the other radio: 17 KB in 1.5 s over FLRC", and the new
+    radio restarts with your key as a backup. The radio you copied from becomes the main radio. The new radio keeps
+    its own transmit power, receiver gain, BLE PIN and GPS settings. Each radio needs an LR2021 or an SX1262, in
+    any mix.</p>
+  <p>The code protects the copy with CPace, a password-authenticated key exchange (IRTF CFRG, X25519). Someone
+    listening can't test guesses of the code, and a radio pretending to be the other one gets one guess. The radios
+    start in GFSK (250 kbps), which both chips have, on 920 MHz in the US. Two LR2021s then move to the LR2021's
+    faster FLRC mode (1.3 Mbps). The data is encrypted with ChaCha20-Poly1305, and the new radio checks the whole
+    copy before replacing anything, so a failed copy leaves it as it was.</p>
+
+  <h3 id="radio-console">The Radio console contact<a class="anchor" href="#radio-console" aria-label="Copy link to this section">#</a></h3>
+  <p>Every radio with this firmware adds a contact called <strong>Radio console</strong> to the app. It isn't a
+    real node, and messages to it never go on air: the radio runs them as commands and replies in the same chat.
+    Send <code>help</code> to start. Commands aren't case sensitive. Other radio commands work there too, such as <code>get flood.retry</code>, so
+    you can use them from an app that has no command line.</p>
+  <p>The console also tells you things. When your radio hears another radio with your key, it posts: "Another
+    radio with this key is active: it sent to Bob. Make this the main radio, so the others stay quiet? Reply
+    "yes"."</p>
+
+  <h3 id="clone-takeover-commands">Commands<a class="anchor" href="#clone-takeover-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>Send these to the Radio console contact, or from the companion app's command line.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>takeover</code></td><td>Make this the main radio. It floods a short claim only radios with your key can read; each of them becomes a backup and says so in its console</td></tr>
+    <tr><td><code>yes</code></td><td>Accept the takeover the console just offered</td></tr>
+    <tr><td><code>clone</code></td><td>This radio's role, how many messages it left unanswered as a backup, and when another radio with the key was last heard</td></tr>
+    <tr><td><code>clone off</code></td><td>Answer as normal again</td></tr>
+    <tr><td><code>clone receive</code></td><td>On a new radio: wait 5 minutes to become a copy of another radio, and show the code</td></tr>
+    <tr><td><code>clone send &lt;code&gt;</code></td><td>Copy this radio to the one next to it showing the code. Add <code>gfsk</code> to both commands to keep two LR2021s in GFSK</td></tr>
+    <tr><td><code>clone stop</code></td><td>End a copy that's running</td></tr>
+  </table>
+  </div>
+  <p>The role is saved and survives a reboot. A radio that was off during the takeover doesn't know about it; the
+    main radio offers to send the takeover again when it hears that radio reply. Senders keep one path for your
+    key, to the main radio; a backup elsewhere only gets messages that come by flood. Messages you send from one radio don't show up on the others. More detail and
+    bench results are in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clone_takeover.md">docs/clone_takeover.md</a>.</p>
+
+  <div class="part" id="part-radio">Your radio</div>
+  <h2 id="find-me">Find a lost radio<a class="anchor" href="#find-me" aria-label="Copy link to this section">#</a></h2>
+  <p>Make a radio beep so you can find it by ear, from the radio itself or from another one. Between two radios with
+    an LR2021 (such as two X1s) you can also measure how far apart they are.</p>
+
+  <h3 id="find-me-how">How to use it<a class="anchor" href="#find-me-how" aria-label="Copy link to this section">#</a></h3>
+  <ol>
+    <li><strong>Set it up once, before anything gets lost.</strong> You need two radios that have each other as contacts.
+      On the radio you might lose, run <code>set find.allow &lt;other radio's name&gt;</code>. Do the same the other way
+      round if either could get lost.</li>
+    <li><strong>Lost, but you can still reach it from the app</strong> (for example over Bluetooth): run
+      <code>find me</code> on it. It beeps for 2 minutes, even with the buzzer turned off, and vibrates on the X1.
+      Press its button or run <code>find me stop</code> to end it.</li>
+    <li><strong>Lost for real:</strong> on the other radio, run <code>find beep &lt;name&gt;</code>, wait a few seconds,
+      then <code>get find</code>. You should see <code>beeping for 120 s</code>. <code>find stop &lt;name&gt;</code>
+      silences it.</li>
+    <li><strong>Both radios have an LR2021 (X1, AB Labs XIAO and WisBlock NiceRF):</strong> run <code>find range &lt;name&gt;</code>, then <code>get find</code>, for
+      something like <code>42 m (+/- 4 m, 30/32 answers, -97 dBm)</code>. Move and repeat: if the number goes down,
+      you're getting closer.</li>
+  </ol>
+
+  <h3 id="find-me-commands">Commands<a class="anchor" href="#find-me-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>From the companion app's command line.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th><th>Boards</th></tr>
+    <tr><td><code>find me</code><br><code>find me &lt;seconds&gt;</code></td><td>Beep for 2 minutes, or 1 to 600 seconds</td><td>T1, X1, WisMesh Tag, T1000-E</td></tr>
+    <tr><td><code>find me stop</code></td><td>Stop beeping (the button does too)</td><td>T1, X1, WisMesh Tag, T1000-E</td></tr>
+    <tr><td><code>set find.allow &lt;name&gt;</code><br><code>set find.deny &lt;name&gt;</code><br><code>get find.allow</code></td><td>Let a contact make this radio beep and range to it, take that away, or list who's allowed (up to 8). They can't do anything else</td><td>All companion boards</td></tr>
+    <tr><td><code>find beep &lt;name&gt;</code><br><code>find stop &lt;name&gt;</code></td><td>Make another radio beep for 2 minutes, or stop it</td><td>All companion boards; the other radio needs a buzzer or vibration motor</td></tr>
+    <tr><td><code>find range &lt;name&gt;</code></td><td>Measure the distance to another radio</td><td>LR2021 to LR2021 (X1, AB Labs XIAO and WisBlock NiceRF)</td></tr>
+    <tr><td><code>set find.extended on</code><br><code>set find.extended off</code><br><code>get find.extended</code></td><td>Use extended ranging for <code>find range</code> (off by default). The distance stays right while the radios move, and it adds a rough relative speed: <code>closing at ~20 m/s</code>, <code>moving apart at ~40 m/s</code>, or <code>not moving fast</code>. Speed comes in steps of about 20&nbsp;m/s, so it shows vehicles, not walking. Both radios need this build</td><td>LR2021 to LR2021</td></tr>
+    <tr><td><code>get find</code></td><td>The latest answer, and how long ago it came</td><td>All companion boards</td></tr>
   </table>
   </div>
 
-  <h3 id="fingerprints-limits">What it can't do<a class="anchor" href="#fingerprints-limits" aria-label="Copy link to this section">#</a></h3>
+  <h3 id="find-me-trouble">If it doesn't work<a class="anchor" href="#find-me-trouble" aria-label="Copy link to this section">#</a></h3>
   <ul>
-    <li><strong>Radios close together.</strong> Two radios less than about 40&nbsp;Hz apart can't be told apart: they
-      share a row if their IDs fit. On the bench, a Heltec V4 and a RAK were only 10 to 16&nbsp;Hz apart.</li>
-    <li><strong>It isn't security.</strong> A sender can move their frequency on purpose, and an SDR can be set to any
-      frequency. It tells ordinary radios apart; it doesn't prove who sent a packet.</li>
-    <li><strong>Readings are relative.</strong> Each includes your own radio's crystal error, so the same transmitter
-      reads differently on two receivers. The gap between two transmitters is the same on both.</li>
+    <li><code>nothing yet</code>: the lost radio didn't hear you. It has to be in range (through repeaters is fine for
+      beeping; ranging needs a direct path). Get closer and try again.</li>
+    <li><code>find: not allowed</code>: step 1 wasn't done on the lost radio.</li>
+    <li><code>old request ignored (is your clock set?)</code>: the radio you're using has the wrong time. Connect it to
+      the app so its clock gets set.</li>
+    <li><code>ranging didn't start: this radio was busy transmitting</code>: run <code>find range</code> again.
+      (Builds before 4&nbsp;Nov said <code>radio busy</code> here even when the radio was free; update both radios.)</li>
+    <li><code>ranging needs 902-928 MHz</code>: ranging uses a 500&nbsp;kHz wide signal, which only fits the US band
+      (also Canada, Australia, New Zealand).</li>
   </ul>
-  <p>On the live mesh, one repeater read a steady &minus;1125&nbsp;&plusmn;&nbsp;2&nbsp;Hz on one receiver and
-    &minus;765&nbsp;&plusmn;&nbsp;6&nbsp;Hz on another. How the table is built, the bench tests and the code:
-    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/frequency_fingerprint.md">docs/frequency_fingerprint.md</a>.
-    <span class="branch">beala/main</span></p>
+
+  <h3 id="find-me-technical">Technical details<a class="anchor" href="#find-me-technical" aria-label="Copy link to this section">#</a></h3>
+  <ul>
+    <li><strong>Requests</strong> are encrypted CLI messages to the target, like a direct message. The target only acts
+      on them from contacts on its allow list (or with remote CLI access), and only if the request is newer than the
+      last one it accepted from that contact, so recorded requests can't be replayed. The list is saved in the
+      <code>find</code> section of <code>/prefs.json</code>.</li>
+    <li><strong>Ranging</strong> uses the LR2021's round-trip time-of-flight mode: SF9, 500&nbsp;kHz, up to 32
+      exchanges in 2.5&nbsp;s, reporting the median. Command sequence and bench results from
+      <a href="https://github.com/beala/lr2021-re/blob/main/docs/ranging.md">beala/lr2021-re</a>. The distance offset
+      isn't calibrated, so expect it to be a few metres off; walls and bodies make it read longer.</li>
+    <li>While ranging, the lost radio is busy for 5&nbsp;s and the finder for up to 2.5&nbsp;s. Neither hears mesh
+      traffic in that time.</li>
+    <li><strong>Each ranging session uses a random address</strong>, sent only inside the encrypted reply, so other
+      radios can't easily answer in its place or range the lost radio while it listens. The ranging exchange itself
+      isn't encrypted, so a determined attacker could still fake the distance.</li>
+    <li><strong>Extended ranging</strong> runs two exchanges per measurement whose errors from relative motion are
+      opposite: their average gives the distance, their difference the speed. In normal mode, motion can throw the
+      distance off by tens of metres.</li>
+  </ul>
+  <p>Full write-up: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/find_me.md">docs/find_me.md</a>.</p>
+
+  <h2 id="alerts">Buzzer, vibration, LED and charging<a class="anchor" href="#alerts" aria-label="Copy link to this section">#</a></h2>
+  <p>Mainline has one buzzer command, and the X1's button cycles buzzer and vibration together. Here the buzzer,
+    the vibration motor and the LEDs each have their own switch.</p>
+  <p id="stay-off-when-charging"><strong>Stay off when plugged in</strong> (T1, X1, WisMesh Tag, T1000-E). On mainline,
+    plugging a switched-off node into a charger turns it on. These builds stay off and just charge; press the button
+    to turn on. A node that switched itself off for low battery still comes back when charged.</p>
+  <p id="t1-t1000e-defaults"><strong>Quiet to start with.</strong> The buzzer starts off on the Heltec T1 and the T1000-E,
+    and the status LED starts off on the T1000-E.</p>
+  <p>Send these from the companion app's command line. Each takes effect immediately and is saved. A board without
+    that part replies <code>Unknown command</code>.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it controls</th><th>Boards</th></tr>
+    <tr><td><code>get buzzer</code><br><code>set buzzer on|off</code></td><td>The buzzer</td><td>T1, T1000-E, X1, WisMesh Tag</td></tr>
+    <tr><td><code>get vibe</code><br><code>set vibe on|off</code></td><td>The vibration motor, separately from the buzzer. Like the buzzer, it only goes off for new messages while the app isn't connected</td><td>X1</td></tr>
+    <tr><td><code>get charger.wake</code><br><code>set charger.wake on|off</code></td><td>Whether plugging in a charger turns the node on (<code>off</code> on this site: it stays off and charges)</td><td>T1, X1, WisMesh Tag, T1000-E</td></tr>
+    <tr><td><code>get led</code><br><code>set led on|off</code></td><td>The status LED (heartbeat, unread messages, charging) and the flash of the TX LED when it transmits</td><td>All companion boards on this site</td></tr>
+  </table>
+  </div>
+  <p>Replies: <code>&gt; on</code> or <code>&gt; off</code> for <code>get</code>, <code>OK</code> for <code>set</code>.
+    The X1's triple-press still cycles buzzer and vibration modes, and the commands show the result.</p>
+
+  <h2 id="ble-sync">Faster Bluetooth sync<a class="anchor" href="#ble-sync" aria-label="Copy link to this section">#</a></h2>
+  <p>When the app connects, it fetches everything the radio kept for it, one item at a time: each message, each
+    channel, each contact. Each one is a trip from the phone to the radio and back, so how fast the Bluetooth link
+    answers decides how long a backlog takes. The radio now asks the phone for a faster link while the app is busy, and for the usual slower,
+    battery-saving one after 15 seconds of quiet. Nothing to set up.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Firmware</th><th>Per message</th><th>100 messages</th></tr>
+    <tr><td>Before</td><td>223 ms</td><td>22.5 s</td></tr>
+    <tr><td>Now</td><td>66 ms</td><td>6.7 s</td></tr>
+  </table>
+  </div>
+  <p>Measured on an X1 with an iPhone. Another phone may give a different link; the test below shows what yours
+    gives.</p>
+
+  <h3 id="ble-sync-test">Testing it<a class="anchor" href="#ble-sync-test" aria-label="Copy link to this section">#</a></h3>
+  <p>The test commands are off until you turn them on, and off again after the radio restarts.</p>
+  <ol>
+    <li>Send <code>set dbg on</code> to the Radio console contact.</li>
+    <li>Make a channel just for testing (a private channel with its own key), open it, and send
+      <code>/fill 100</code>.</li>
+    <li>Close the app or turn off Bluetooth on the phone. The radio adds 100 test messages to that channel. Nothing
+      goes on air.</li>
+    <li>Reconnect. When the app has them all, the Radio console posts how long it took, for example:
+      <code>SYNC: 100 messages in 6675 ms (66 ms each: radio 0, phone+link 65). Link: interval 15.00 ms, latency 0, MTU 247 (fast asked)</code></li>
+  </ol>
+  <p><em>radio</em> is how long the radio took to answer each request, <em>phone+link</em> the rest of each round
+    trip, and <em>Link</em> the Bluetooth link the phone gave. Only syncs of 10 or more messages are reported.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>Where</th><th>What it does</th></tr>
+    <tr><td><code>get dbg</code><br><code>set dbg on|off</code></td><td>Radio console or the app's command line</td><td>Test aids: SYNC notes in the Radio console, and <code>/fill</code> in channels. Off at power-on</td></tr>
+    <tr><td><code>/fill &lt;n&gt;</code></td><td>Channel, with <code>dbg</code> on</td><td>n test messages in this channel when the app next disconnects (up to 256). <code>/fill 0</code> cancels, <code>/fill</code> shows what's waiting</td></tr>
+  </table>
+  </div>
+  <p>More detail is in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/ble_sync.md">docs/ble_sync.md</a>.</p>
+
+  <h2 id="ble-power">Bluetooth power<a class="anchor" href="#ble-power" aria-label="Copy link to this section">#</a></h2>
+  <p>How far your phone can be from the radio depends on how strongly each side transmits. nRF52 radios used to
+    transmit Bluetooth at +4 dBm; the nRF52840 chip in all of them goes to +8, so they now use +8. Every 6 dB
+    roughly doubles the range in the open, so 4 dB gives about one and a half times the range. It costs a little battery only while the
+    radio is actually transmitting to the phone.</p>
+  <p>This matters most on the AB Labs XIAO LR2021. The XIAO sits flat on the radio board, so its small Bluetooth
+    antenna is close to the board's copper, and that costs signal. Side by side with a XIAO on Seeed's SX1262 board,
+    both at +4 dBm, it came in 6 to 11 dB weaker, wherever it was placed and whichever way it faced. At +8 dBm it
+    makes up about 4 dB of that.</p>
+  <p>The T1000-E and X1 keep 0 dBm, as their makers set it, to save battery. Raise it with
+    <code>set ble.tx 8</code> if the phone loses the radio too easily.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>get ble.tx</code></td><td>The power in use, for example <code>&gt; 8 dBm (default)</code></td></tr>
+    <tr><td><code>set ble.tx &lt;dBm&gt;</code></td><td>-40 to 8. The radio uses the nearest step at or below: -40, -20, -16, -12, -8, -4, 0, 2, 3, 4, 5, 6, 7, 8. Takes effect at once and is saved</td></tr>
+    <tr><td><code>set ble.tx default</code></td><td>Back to the board's default (8, or 0 on the boards above)</td></tr>
+  </table>
+  </div>
+  <p>nRF52 boards only (T1, X1, WisMesh Tag, T1000-E and both AB Labs boards). Send the commands from the companion
+    app's command line.</p>
+
+  <h2 id="app">The fluxcore app<a class="anchor" href="#app" aria-label="Copy link to this section">#</a></h2>
+  <p><a href="/app/">The fluxcore app</a> is a web page that connects to the radio over Bluetooth and shows what the
+    MeshCore app has no screen for. Open it in Chrome or Edge (computer or Android) or Bluefy (iPhone, iPad). It talks
+    to the radio on its own Bluetooth channel, so the MeshCore app can stay connected (on an iPhone, both at once). If
+    it says it isn't on that channel, forget the radio in your Bluetooth settings and pair it again.</p>
+  <ul>
+    <li><strong>Sensors:</strong> every <a href="#weather">weather sensor</a> and <a href="#meters">utility meter</a>
+      heard, with its latest readings and a history kept in your browser (saved as CSV). Search, name them, star the
+      ones to post, hide the neighbours'.</li>
+    <li><strong>Map:</strong> every <a href="#aircraft">aircraft</a> the radio hears, with its trail, altitude, speed
+      and heading, updated every 2 seconds.</li>
+    <li><strong>Radios:</strong> the radios around you <a href="#fingerprints">told apart by frequency</a>, each drawn
+      as a band on one frequency axis with its drift.</li>
+  </ul>
+
+  <div class="part" id="part-repeaters">Repeaters</div>
+  <h2 id="car-repeater">Car repeater: sleep at home<a class="anchor" href="#car-repeater" aria-label="Copy link to this section">#</a></h2>
+  <p>The T1000-E repeater can live in your car on its battery alone. While the car is parked at home it stops
+    repeating and puts its radio and GPS to sleep, so the battery lasts. When you drive away it starts repeating again.</p>
+  <p><strong>How it knows it's home.</strong> You save your home Wi-Fi once. The T1000-E's LR1110 chip can listen
+    for Wi-Fi access points without joining them, so it needs no password. When the car has been still for 3 minutes,
+    it listens once, and if it hears your home Wi-Fi it goes to sleep. If not, it tries once more a minute later, then
+    every 15 minutes while the car stays put. While you're driving it doesn't scan at all.</p>
+  <p><strong>How it knows it's leaving.</strong> Its motion sensor wakes it when the car moves. It listens for home,
+    and after two misses 30 seconds apart it repeats again. If it still hears home (someone shut the car door), it
+    goes straight back to sleep. It also checks once an hour while asleep.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Situation</th><th>Wi-Fi scans</th></tr>
+    <tr><td>Driving, or stops under 3 minutes</td><td>None</td></tr>
+    <tr><td>Parked away from home</td><td>2 in the first 4 minutes, then 4 an hour</td></tr>
+    <tr><td>Parked at home, asleep</td><td>1 an hour, plus 1 when the car is bumped (at most 1 every 2 minutes)</td></tr>
+  </table>
+  </div>
+  <p><strong>Admin while it's asleep.</strong> A sleeping repeater can't hear the mesh, so remote admin doesn't reach
+    it. Press its button: the radio stays on for 10 minutes, then sleeps again if it's still home.</p>
+
+  <h3 id="car-repeater-setup">Setting it up<a class="anchor" href="#car-repeater-setup" aria-label="Copy link to this section">#</a></h3>
+  <ol>
+    <li>Flash <strong>Repeater</strong> for the SenseCAP T1000-E.</li>
+    <li>Park at home, connect over USB (or remote admin), and run <code>geo home set</code>. It listens three times
+      and saves the home access points it heard strongly, up to 8.</li>
+    <li>Check them with <code>geo home</code>. If one is missing, run <code>geo home add</code> somewhere else, for
+      example nearer the garage.</li>
+    <li>Turn it on: <code>geo on</code>. <code>geo</code> shows what it's doing, for example
+      <code>home, 3 home APs, radio asleep 712s, scan in 190s</code>.</li>
+  </ol>
+
+  <h3 id="car-repeater-why-wifi">Why Wi-Fi and not GPS?<a class="anchor" href="#car-repeater-why-wifi" aria-label="Copy link to this section">#</a></h3>
+  <p>The T1000-E has a GPS, so it might seem the obvious way to tell when the car is home. It isn't, for three reasons:</p>
+  <ul>
+    <li><strong>GPS often can't see the sky where you park.</strong> In a garage, under a carport or tight against the
+      house, GPS gets a weak signal or none at all. Then it would never know it's home, and it would never sleep.
+      Your home Wi-Fi reaches into the garage fine; that's what it's for.</li>
+    <li><strong>GPS costs more battery than it saves.</strong> To get a position, the GPS has to run for anywhere from
+      several seconds to minutes, and longer when the signal is weak. A Wi-Fi scan takes about a second and a half.
+      The whole point is to save battery while parked, so the check has to be cheap.</li>
+    <li><strong>Wi-Fi answers the exact question.</strong> GPS gives a position, and the repeater would then have to
+      decide whether that position is close enough to home. Hearing your own access points answers "am I home?"
+      directly, and it works the same wherever the car is parked, without saving any coordinates.</li>
+  </ul>
+  <p>The GPS isn't used by the geofence at all.</p>
+
+  <h3 id="car-repeater-routing">Routing only for you<a class="anchor" href="#car-repeater-routing" aria-label="Copy link to this section">#</a></h3>
+  <p>A repeater that moves is bad for direct routing. Someone's phone learns a route through it, the car drives off,
+    and the route breaks. So the car repeater only routes for its admins: anyone who has logged in to it with the admin
+    password, or been given admin with <code>setperm</code>.</p>
+  <ul>
+    <li><strong>For everyone:</strong> adverts, channel messages and flood ACKs. None of these ever become a route.</li>
+    <li><strong>Only to or from an admin:</strong> DMs, logins and remote admin of other radios, status and telemetry
+      requests, and the replies that set up a route. Flooded or direct.</li>
+    <li><strong>Logging in to the car itself</strong> works for anyone, as always.</li>
+  </ul>
+  <p>So the car only shows up in routes that start or end at you. Those break when the car moves anyway, because your
+    phone is in it, and nobody else's routes are affected. DMs carry only a 1-byte hash of each end's key, so about 1
+    in 256 other radios look like an admin and get routed too; logins carry the full key and are matched exactly. With
+    no admins saved, it routes for nobody.</p>
+
+  <h3 id="car-repeater-commands">Commands<a class="anchor" href="#car-repeater-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>From the repeater's command line, over USB or remote admin.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>geo</code></td><td>State (off, away, home, leaving), saved access points, whether the radio is on, when the next scan is</td></tr>
+    <tr><td><code>geo on</code><br><code>geo off</code></td><td>Turn it on (needs saved home access points) or off</td></tr>
+    <tr><td><code>geo home</code></td><td>The saved access points</td></tr>
+    <tr><td><code>geo home set [dBm]</code><br><code>geo home add [dBm]</code></td><td>Listen three times and save (or add) the home access points at least as strong as <code>dBm</code>: default -75, from -100 to -20</td></tr>
+    <tr><td><code>geo home clear</code></td><td>Forget the home access points</td></tr>
+    <tr><td><code>geo still [s]</code></td><td>How long the car must be still before it checks for home. Default 180&nbsp;s</td></tr>
+    <tr><td><code>geo check [min]</code></td><td>How often it checks while asleep at home. Default 60&nbsp;min</td></tr>
+    <tr><td><code>geo awake [min]</code></td><td>How long a button press keeps the radio on. Default 10&nbsp;min</td></tr>
+    <tr><td><code>geo force home|away|auto</code></td><td>Stay asleep, or stay awake, without scanning; <code>auto</code> goes back to normal</td></tr>
+    <tr><td><code>geo scan</code></td><td>Scan now and say whether home was heard</td></tr>
+    <tr><td><code>geo log</code></td><td>The last 48 events with uptime, signal and battery</td></tr>
+    <tr><td><code>geo stats</code></td><td>Counts since boot: scans, hits, misses, state changes, motion, button, time asleep</td></tr>
+    <tr><td><code>set route admins</code><br><code>set route all</code></td><td>Route only for admins (the default here), or for everyone like any other repeater. <code>get route</code> shows which</td></tr>
+  </table>
+  </div>
+  <p>Settings survive reboots and firmware updates. More detail in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/car_geofence.md">docs/car_geofence.md</a>.</p>
+
+  <h2 id="repeater-clock">Repeater clock<a class="anchor" href="#repeater-clock" aria-label="Copy link to this section">#</a></h2>
+  <p>A repeater sits on a roof or a hill for months with nobody setting its clock. That clock runs on a small
+    crystal that is off by tens of parts per million and moves with temperature: the board measured lost over a
+    second a day indoors, and outdoors it is worse. The repeater builds for the two AB Labs LR2021 boards correct it,
+    with nothing to set up. The correction only changes how fast the clock runs. The radio's frequency is never moved.</p>
+  <p>It uses the best of three references it has:</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Reference</th><th>How</th><th>Left over (measured against GPS)</th></tr>
+    <tr><td>The radio's crystal</td><td>The LR2021's crystal is temperature compensated and far steadier than the clock's. The clock is compared with it every 30 seconds. Nothing is sent or received</td><td>About 0.1&nbsp;ppm: 0.009&nbsp;s a day</td></tr>
+    <tr><td>The mesh</td><td>Every packet heard says how far the sender's crystal is from this one. The middle of all the radios heard in the last hour (at least 5) is taken as right</td><td>About 0.16&nbsp;ppm: 0.014&nbsp;s a day. It also catches a radio crystal that is itself well off</td></tr>
+    <tr><td>Pager transmitters (US)</td><td>FLEX paging networks send frames on a grid locked to GPS. The repeater listens to a pager channel for about 4 seconds every 20 minutes and times the frames</td><td>About 0.01&nbsp;ppm: under a millisecond a day</td></tr>
+  </table>
+  </div>
+  <p>The first two are on from the start. The pager one is off until you give it a channel, because it takes the
+    radio away from the mesh for 0.3% of the time and the channel differs from place to place. In the US the
+    channels are around 929 to 932&nbsp;MHz; a site such as RadioReference lists the ones near you. A channel that
+    never gives a frame in a day is dropped, so a wrong guess costs nothing for long.</p>
+
+  <h3 id="repeater-clock-time">Setting the time from pager frames<a class="anchor" href="#repeater-clock-time" aria-label="Copy link to this section">#</a></h3>
+  <p>Pager frames also say what time it is: every frame carries its place in the hour, and some carry the date and
+    time. With <code>set clk.time on</code> the repeater sets its clock from them, so one that reboots, or loses
+    power, gets the right time back by itself. On the bench that set the clock to within a millisecond of GPS.</p>
+  <ul>
+    <li>After a reboot the clock comes back a few seconds behind and the next frame fixes it, within a few minutes.</li>
+    <li>After a power cut or a firmware update it needs a frame with the date and time. How long that takes is up to
+      the pager network: the one measured sent them for an hour or two at a stretch with hours between, so it took
+      from minutes to most of a night.</li>
+    <li>While the clock needs the time the repeater listens for about a second more every 4 minutes; once it is set,
+      once an hour.</li>
+    <li>Off by default. Pager signals aren't signed (neither is GPS): faking one takes a transmitter on a licensed
+      paging channel within range of the repeater.</li>
+  </ul>
+
+  <h3 id="repeater-clock-flash">What it writes to flash<a class="anchor" href="#repeater-clock-flash" aria-label="Copy link to this section">#</a></h3>
+  <p>Flash memory wears a little with each erase, so the repeater saves little: the time every 6 hours, and its
+    correction when that has changed. That is 4 to 8 small saves a day, each costing about 3 erases of one flash page.
+    The AB Labs XIAO saves to its separate flash chip (over 20 years to that chip's rating). The WisBlock NiceRF has
+    only the nRF52's own flash, where this reaches the guaranteed 10,000 erases in 1 to 2 years; chips usually go
+    well past that. <a href="#flash-wear"><code>get flash.wear</code></a> shows the real count, and the working is in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clock_calibration.md#flash-writes">docs/clock_calibration.md</a>.</p>
+
+  <h3 id="repeater-clock-commands">Commands<a class="anchor" href="#repeater-clock-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>From the repeater's command line (USB or remote admin).</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>get clk.cal</code></td><td>The clock's error, the reference in use and each one's estimate, for example <code>&gt; flex: -15.412 ppm, flex | radio -15.673 (20/0) | off +0.261 | mesh +0.006 (10) | flex +0.261</code></td></tr>
+    <tr><td><code>set clk.cal off|radio|mesh|flex</code></td><td>The best reference allowed. Starts at <code>mesh</code>; <code>off</code> stops correcting</td></tr>
+    <tr><td><code>set clk.flex &lt;MHz&gt;</code><br><code>set clk.flex off</code></td><td>The pager channel to listen to, for example <code>set clk.flex 929.9375</code>. Use <code>set clk.cal flex</code> with it</td></tr>
+    <tr><td><code>get clk.flex</code></td><td>The channel, how many listens caught a frame, and the signal strength</td></tr>
+    <tr><td><code>set clk.flex.every &lt;min&gt;</code></td><td>Minutes between listens (20 to start with)</td></tr>
+    <tr><td><code>set clk.time on|off</code></td><td>Set the clock from pager frames</td></tr>
+    <tr><td><code>get clk.time</code></td><td>Whether the clock is set, the last frame's number and how far the clock was from it</td></tr>
+  </table>
+  </div>
+  <p>A strong transmitter a few metres from the repeater's antenna covers some pager frames. The correction rides
+    through that; setting the time takes longer. LR2021 only: the method needs that chip's running count of its
+    crystal. More detail and the measurements are in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clock_calibration.md">docs/clock_calibration.md</a>.</p>
+
+  <div class="part" id="part-security">Security</div>
+  <h2 id="pairing-security">Bluetooth pairing security<a class="anchor" href="#pairing-security" aria-label="Copy link to this section">#</a></h2>
+  <p>Why pairing needs 5 taps on these builds. For the steps, see <a href="#pairing">Pairing over Bluetooth</a>.</p>
+
+  <h3 id="pairing-problem">What was wrong<a class="anchor" href="#pairing-problem" aria-label="Copy link to this section">#</a></h3>
+  <p>Your phone talks to the radio over Bluetooth. Before a phone can do that, it has to <em>pair</em> with the radio
+    once, by typing in a 6-digit PIN. After that, the phone is trusted for good. A paired phone can do everything the
+    MeshCore app does: read your messages (including the ones that arrived while you were away), send messages as
+    you, see your contacts and channels, change settings, copy the radio's private key (which is your identity on the
+    mesh) and install new firmware on it.</p>
+  <p>There were two problems with how that pairing worked.</p>
+  <ol>
+    <li><strong>Everyone had the same PIN.</strong> Radios without a screen (the T1000-E, X1, WisMesh Tag) have no way
+      to show you a PIN, so they all use 123456, and it's printed in every guide. Anyone within Bluetooth range
+      (across a room, through a wall, from the car park) could pair with your radio while it sat in your bag, and
+      you'd never know. The radio only lets one phone connect at a time, but whenever yours wasn't connected,
+      theirs could be.</li>
+    <li><strong>Changing the PIN didn't really help.</strong> The radios used the old way of Bluetooth pairing, where
+      the encryption key is built from the PIN. A 6-digit PIN has only a million possibilities. Someone who recorded
+      your pairing with a cheap Bluetooth sniffer could try all of them in a few seconds afterwards, at home, using
+      free tools. Then they'd have the key, could read everything going between your phone and the radio, and
+      could pretend to be your phone. That worked even with a PIN you chose yourself.</li>
+  </ol>
+
+  <h3 id="pairing-fix">What changed<a class="anchor" href="#pairing-fix" aria-label="Copy link to this section">#</a></h3>
+  <ol>
+    <li><strong>Pairing needs someone at the radio.</strong> It works like pairing mode on Bluetooth headphones: the
+      radio only accepts a new phone for one minute after you tap its button 5 times, and only one phone each time.
+      The rest of the time it refuses every pairing attempt, even with the right PIN. Knowing the PIN is no longer
+      enough. Someone would also have to get hold of your radio, or pair in the same minute you're pairing your own
+      phone, standing near you.</li>
+    <li><strong>Recording the pairing gets nobody anything.</strong> Pairing now uses Bluetooth's newer method,
+      <em>Secure Connections</em>. The phone and the radio work out the key together using public-key cryptography,
+      so someone listening hears the whole exchange and still can't work out the key. The PIN only proves you're
+      pairing with the radio you think you are. It's no longer what the key is made from.</li>
+    <li><strong>The radio tells you.</strong> The <a href="#radio-console">Radio console</a> gets a message each time a
+      new phone pairs, and each time a pairing attempt fails while pairing is open (for example, a wrong PIN).
+      Attempts while it's closed are simply refused.</li>
+  </ol>
+  <p>Day to day, nothing changes: a phone that's already paired connects as before, with no taps. You only tap when
+    you pair a new phone, or pair again after forgetting the radio.</p>
+
+  <h3 id="pairing-limits">What it doesn't fix (yet)<a class="anchor" href="#pairing-limits" aria-label="Copy link to this section">#</a></h3>
+  <ul>
+    <li><strong>Phones that paired before.</strong> Any phone already paired with your radio keeps working, including
+      one that paired with 123456 without you knowing. There's no command to remove pairings from the radio yet (it's
+      planned). Until then, the only way to clear them is to erase the radio when you flash it, which also erases its
+      identity unless you've saved it first.</li>
+    <li><strong>A paired phone can still do everything,</strong> including copying the private key. Requiring a tap
+      on the radio for that is planned.</li>
+    <li><strong>Someone who has the radio in their hands</strong> can tap 5 times like you can.</li>
+  </ul>
+
+  <h3 id="pairing-technical">Technical details<a class="anchor" href="#pairing-technical" aria-label="Copy link to this section">#</a></h3>
+  <ul>
+    <li>Pairing uses LE Secure Connections with passkey entry (security level 4) on the nRF52840. Mainline sets
+      the PIN through Bluefruit's <code>setPIN()</code>, which turns Secure Connections off and leaves LE Legacy pairing,
+      whose keys can be brute-forced offline from one recorded pairing.</li>
+    <li>While pairing is closed, no passkey is set, so each attempt gets a random one that is shown nowhere and
+      fails. A pairing request is also answered with a disconnect, which stops a device that claims to have no
+      keyboard or screen from getting an unauthenticated bond without a PIN.</li>
+    <li>Reconnecting with an existing bond is never blocked. A new pairing from an address that already has a bond
+      counts as new: it needs the window too.</li>
+    <li>Design notes: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/ble_pairing.md">docs/ble_pairing.md</a>.</li>
+  </ul>
 
   <h2 id="encryption">Encryption v2 (experimental)<a class="anchor" href="#encryption" aria-label="Copy link to this section">#</a></h2>
   <p>Opt-in, per contact and per channel. It's new and hasn't been reviewed independently yet, so don't rely on it for
@@ -1112,32 +1020,11 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
     would fail.</p>
 
   <h3 id="encryption-technical">Technical details<a class="anchor" href="#encryption-technical" aria-label="Copy link to this section">#</a></h3>
-  <ul>
-    <li><strong>Cipher:</strong> RFC 5297 AES-SIV with AES-128 and a 16-byte synthetic IV/tag. Key = HKDF-SHA256 of the
-      existing 32-byte shared or channel secret. Associated data: the label <code>"MeshCore AEAD v2"</code>, then the
-      payload type and the fixed addressing fields (destination/source hashes, sender key for anonymous requests, or the
-      channel hash). Fields repeaters change (path, hop count) aren't covered.</li>
-    <li><strong>Telling formats apart:</strong> an old-format payload is always 2 + 16·n bytes. v2 never uses that length
-      (one <code>0x00</code> byte is added when it would), so the receiver picks the format from the length alone, and
-      firmware from v1.18.0 on always rejects v2. The packet header is unchanged, so old repeaters keep forwarding.</li>
-    <li><strong>Downgrades:</strong> automatic changes only ever raise a contact to v2; channels never change on their own;
-      a missing ACK never falls back. Policies are saved to two alternating checksummed files, and prefs record the newest
-      save. If it can't be loaded at boot, everything is treated as <code>v2only</code> until
-      <code>set crypto.recover</code>, instead of silently accepting the old format again.</li>
-    <li><strong>Payload safety:</strong> the receive buffer past the decrypted message is zeroed. PATH payloads whose path
-      doesn't fit are rejected (an over-read that also affects mainline). Tests run under AddressSanitizer with random
-      payloads of every type.</li>
-    <li><strong>Timing:</strong> on nRF52, AES runs on the CC310 hardware engine, which has no secret-dependent lookup
-      tables and is faster. It's checked against an RFC test vector on first use, with software AES as the fallback.
-      ESP32 already uses its AES hardware. The tag comparison is constant-time (checked in the ARM compiler output).
-      A packet built to trigger the padding retry costs two decryption attempts instead of one, which is CPU time only
-      and leaks nothing. An automatic upgrade is written to flash 5 seconds later, so it doesn't delay the first
-      v2 message's ACK.</li>
-    <li><strong>Overhead:</strong> 16 bytes (+1 in 1 of 16 lengths) against v1's 2 + 0–15 bytes of padding: about 6.6 bytes
-      more on average. Longest direct message 165 bytes (v1: 167).</li>
-  </ul>
-  <p>Full specification, test vectors and limitations:
-    <a href="https://github.com/beala/MeshCore/blob/beala/crypto-v2/docs/crypto_v2.md">docs/crypto_v2.md</a>.</p>
+  <p>RFC 5297 AES-SIV with AES-128 and a 16-byte tag; keys from HKDF-SHA256 of the existing shared or channel
+    secret; the tag also covers the payload type and addressing. The two formats are told apart by length alone, so
+    the packet header is unchanged and old repeaters keep forwarding. Automatic changes only ever raise a contact to
+    v2. On nRF52, AES runs on the chip's hardware engine. The full specification, test vectors and limitations are in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/crypto_v2.md">docs/crypto_v2.md</a>.</p>
 
   <h2 id="key-randomness">Key randomness<a class="anchor" href="#key-randomness" aria-label="Copy link to this section">#</a></h2>
 
@@ -1177,37 +1064,83 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
     aren't private at all.</p>
 
   <h3 id="key-randomness-technical">Technical details<a class="anchor" href="#key-randomness-technical" aria-label="Copy link to this section">#</a></h3>
-  <ul>
-    <li><strong>Before:</strong> each key byte was the radio's <code>randomByte()</code> XOR Arduino
-      <code>random()</code>, plus the CC310 TRNG on nRF52. On ESP32, <code>randomSeed()</code> at boot switches
-      <code>random()</code> to the newlib PRNG, seeded from 31 bits of the same radio. Failures were ignored and a key was
-      always saved.</li>
-    <li><strong>Now:</strong> inputs are conditioned into a SHA-256 pool, which seeds an HMAC-DRBG (SP 800-90A, SHA-256,
-      tested against 20 NIST CAVP vectors). Keys are kept only when at least 256 bits have been credited:
-      <ul>
-        <li>CC310: 256 bits, only if <code>generate()</code> reports success.</li>
-        <li>ESP32 RNG: 256 bits, only in <code>collectEarly()</code>, the first call in every firmware's
-          <code>setup()</code>. It runs with the SAR ADC entropy source on (<code>bootloader_random_enable()</code>),
-          before the ADC or RF start, as ESP-IDF requires. At any other time the ESP32 RNG counts for nothing.</li>
-        <li>Radio noise: 1 bit per sample, for 512-sample batches that pass the SP 800-90B repetition count and adaptive
-          proportion tests. These catch a stuck or biased radio, not a predictable one.</li>
-        <li>Timings, seeds and anything else: 0.</li>
-      </ul></li>
-    <li><strong>Fail closed:</strong> the companion, repeater, room server, sensor, KISS modem and terminal chat firmware
-      all save a new identity only if there was enough. The terminal chat example used to make keys from the Arduino
-      PRNG seeded at a keypress.</li>
-    <li><strong>Other details:</strong> the BLE PIN uses rejection sampling, temporaries are wiped with a
-      <code>volatile</code> write, and the pool is documented as single-threaded.</li>
-    <li><strong>Cost:</strong> about 0.6 s on first boot with trusted hardware. Without it (RP2040, STM32, ESP32-C6),
-      about 5 s per 512-sample batch on an SX126x, and up to 3 batches.</li>
-    <li><strong>Limits:</strong> no hardware has been measured yet. The ESP32 credit relies on ESP-IDF's statement about
-      the SAR ADC source. RP2040 and STM32 depend on radio noise alone.</li>
-  </ul>
-  <p>Full write-up: <a href="https://github.com/beala/MeshCore/blob/beala/entropy/docs/entropy.md">docs/entropy.md</a>.
-    Source: <a href="https://github.com/beala/MeshCore/tree/beala/entropy"><code>beala/entropy</code></a>.</p>
+  <p>Inputs are conditioned into a SHA-256 pool that seeds an HMAC-DRBG (SP 800-90A, checked against NIST's test
+    vectors). A key is kept only once 256 bits have been credited: from the nRF52's CC310 generator when it reports
+    success, from the ESP32's generator only at power-on with its noise source switched on, and from radio noise at
+    1 bit a sample when it passes the SP 800-90B health tests. Timings and seeds count for nothing. Every firmware
+    role saves a new identity only if there was enough. The full write-up is in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/entropy.md">docs/entropy.md</a>.</p>
 
-  <h2 id="commands">New commands (LR2021 radios)<a class="anchor" href="#commands" aria-label="Copy link to this section">#</a></h2>
-  <p>Send these from the companion app's command line (or any client that can run companion CLI commands). Other radios reply <code>Unknown command</code>.</p>
+  <h2 id="parser-fixes">Packet parser fixes<a class="anchor" href="#parser-fixes" aria-label="Copy link to this section">#</a></h2>
+  <p>Neil Alexander's fixes from
+    <a href="https://github.com/meshcore-dev/MeshCore/pull/3521">meshcore-dev/MeshCore#3521</a>, not yet merged
+    upstream. Malformed or truncated packets from the air could make the firmware read past the end of buffers or use
+    stale memory; the parser now rejects them. Covers empty and short frames, partial encrypted payloads, oversized
+    advert data, bad TRACE and CONTROL packets, and ACK overflows. One addition on top: packets with a newer,
+    unsupported protocol version are dropped instead of being handled as version 1. All boards.</p>
+
+  <div class="part" id="part-diagnostics">Diagnostics and fixes</div>
+  <h2 id="fingerprints">Telling radios apart by frequency<a class="anchor" href="#fingerprints" aria-label="Copy link to this section">#</a></h2>
+  <p>No two radios transmit on exactly the same frequency. Each one's crystal is a little off, by an amount that stays
+    about the same for that radio, and the LR2021 measures it on every packet it hears. So the reading works as a rough
+    fingerprint: an LR2021 companion keeps a table of the radios around it, one row each, even ones that share an ID.</p>
+  <pre><code>&gt; 4 radios; 88a1 Hilltop: -1125Hz ~2, 240, 2m; 4c07 Sender: -390Hz ~2, 6, 7m; 4c (not 4c07): +23Hz ~9, 12, 5s; 7a: +310Hz ~4, 40, 1m</code></pre>
+  <p>Per radio: its ID, its usual frequency error, how far its readings stray from that (<code>~2</code>: &plusmn;2&nbsp;Hz),
+    how many packets were put under it, and when it was last heard. Most heard first.</p>
+  <ul>
+    <li><strong>Which radio a packet came from.</strong> The ID is the radio that passed the packet to you: the last
+      repeater in a flood packet's path, or the sender of an advert heard directly. A packet goes under the row whose ID
+      fits and whose frequency is within 40&nbsp;Hz (more for a radio whose readings scatter). One that fits no row
+      starts a new one.</li>
+    <li><strong>Named only when certain.</strong> A 1-byte ID is shared by 1 in 256 radios, so a radio heard only by its
+      first byte shows just that byte. It gets 2 or 3 bytes and a contact's name once a signed advert, or a packet with
+      2 or more bytes of ID, confirms it at the same frequency.</li>
+    <li><strong>Radios that share an ID.</strong> <code>4c (not 4c07)</code> is a radio heard as <code>4c</code>, but
+      413&nbsp;Hz away from 4c07 Sender: a different radio that happens to share the byte.</li>
+    <li><strong>Drift.</strong> A radio's frequency moves with heat, up to about 150&nbsp;Hz after a few minutes of
+      sending. Each row follows its radio as it drifts, learning only from packets whose ID fits that row alone. Weak
+      packets (below &minus;5&nbsp;dB SNR) are matched but never learned from: their readings scatter, and some are a
+      whole 488&nbsp;Hz step off.</li>
+    <li><strong>Damaged packets.</strong> A <a href="#damaged">damaged packet</a> that gives less than 2 bytes of ID,
+      or none, is put under the one named radio its ID and frequency fit, shown with a <code>~</code>
+      (<code>~88a1 Hilltop: [advert, -9dB] ...</code>). <code>get dmg.from</code> counts it there too.</li>
+    <li><strong>The app.</strong> The <a href="/app/">fluxcore app</a>'s Radios tab draws every radio as a band on one
+      frequency axis (radios sharing a first ID byte outlined, unconfirmed ones dashed), with each radio's drift since
+      the app connected.</li>
+  </ul>
+  <p>The table keeps 16 radios and starts empty at each boot. When it's full, the one heard least lately goes, an
+    unnamed one before a named one.</p>
+
+  <h3 id="fingerprints-commands">Commands<a class="anchor" href="#fingerprints-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>From the companion app's command line. Other radios reply <code>Unknown command</code>.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>get nodes.freq [n]</code></td><td>The table above. <code>n</code> skips the first <code>n</code> radios, for when they don't fit one reply</td></tr>
+    <tr><td><code>nodes.freq reset</code></td><td>Clear the table</td></tr>
+    <tr><td><code>get radio.freq [n]</code></td><td>The last 16 packets' readings, one per packet: its number, the frequency error in Hz, SNR&nbsp;&times;&nbsp;4, its first byte, the radio it came from (<code>?</code> unknown), the first 4 bytes of its payload, and <code>!</code> if it failed its CRC. With <code>n</code>, only packets numbered <code>n</code> and after, so a script can poll without missing any</td></tr>
+    <tr><td><code>get nodes.list [n]</code></td><td>The table as numbers, a page at a time, for apps</td></tr>
+  </table>
+  </div>
+
+  <h3 id="fingerprints-limits">What it can't do<a class="anchor" href="#fingerprints-limits" aria-label="Copy link to this section">#</a></h3>
+  <ul>
+    <li><strong>Radios close together.</strong> Two radios less than about 40&nbsp;Hz apart can't be told apart: they
+      share a row if their IDs fit. On the bench, a Heltec V4 and a RAK were only 10 to 16&nbsp;Hz apart.</li>
+    <li><strong>It isn't security.</strong> A sender can move their frequency on purpose, and an SDR can be set to any
+      frequency. It tells ordinary radios apart; it doesn't prove who sent a packet.</li>
+    <li><strong>Readings are relative.</strong> Each includes your own radio's crystal error, so the same transmitter
+      reads differently on two receivers. The gap between two transmitters is the same on both.</li>
+  </ul>
+  <p>On the live mesh, one repeater read a steady &minus;1125&nbsp;&plusmn;&nbsp;2&nbsp;Hz on one receiver and
+    &minus;765&nbsp;&plusmn;&nbsp;6&nbsp;Hz on another. How the table is built, the bench tests and the code:
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/frequency_fingerprint.md">docs/frequency_fingerprint.md</a>.</p>
+
+  <h2 id="commands">Radio diagnostics (LR2021)<a class="anchor" href="#commands" aria-label="Copy link to this section">#</a></h2>
+  <p>For boards with an LR2021 (X1, AB Labs XIAO and WisBlock NiceRF). Other radios reply
+    <code>Unknown command</code>. <code>get radio.scan</code>, the Meshtastic channel hopping's counts, is with the
+    <a href="#meshtastic-commands">Meshtastic commands</a>; the table of radios by frequency is
+    <a href="#fingerprints">its own section</a>.</p>
 
   <h3 id="radio-faults"><code>get radio.faults</code><a class="anchor" href="#radio-faults" aria-label="Copy link to this section">#</a></h3>
   <p>Transmits that went wrong since boot, newest first (up to 8), with how long ago each was.</p>
@@ -1229,17 +1162,59 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   <pre><code>&gt; G13 -112dBm -6.5dB 4s; G9 -87dBm 8.0dB 31s</code></pre>
   <p>Higher gain steps mean the radio amplified a weaker signal. Useful for spotting a receiver that's being overloaded by a nearby transmitter (low gain steps on weak packets). Before anything is received: <code>&gt; no packets received yet</code></p>
 
-  <h3 id="nodes-freq"><code>get nodes.freq</code><a class="anchor" href="#nodes-freq" aria-label="Copy link to this section">#</a></h3>
-  <p>The radios around you, told apart by frequency. See <a href="#fingerprints">Telling radios apart by frequency</a>.</p>
+  <h2 id="flash-wear">Flash wear<a class="anchor" href="#flash-wear" aria-label="Copy link to this section">#</a></h2>
+  <p>Flash memory wears a little with every erase, and neither the nRF52 nor an external flash chip keeps a count
+    of its own, a list of bad blocks, or any other sign of how close it is to failing. So the firmware counts what
+    it writes. nRF52 boards; companions, repeaters and room servers.</p>
+  <pre><code>get flash.wear
+&gt; 0.2 h: 6 page erases (774/day), 3 KB written, 6 syncs | worst page ED000: 6 (774/day, 10000 in 13 days)</code></pre>
+  <ul>
+    <li><strong>Page erases</strong> on the nRF52's own flash since power-up, with the rate per day, the KB the
+      filesystems wrote, and how often they synced.</li>
+    <li><strong>Worst page:</strong> the page erased most, its count and rate, and how long until it reaches the 10,000
+      erases the nRF52840 guarantees at that rate. Chips usually last longer.</li>
+    <li><strong>External chip:</strong> on a board that keeps data on a separate flash chip, its erases and KB follow.</li>
+  </ul>
+  <p>The reply above is a Heltec T1 after two settings saves: each cost 3 erases of the same page. A rate means
+    little until some hours have passed. Counting starts at power-up and carries through a reboot, not a power cut
+    (saving the count would add to the wear).</p>
+  <p>What to expect: a companion rewrites its whole contact list a few seconds after every advert it hears from a
+    contact it holds, and from every advert if it adds contacts automatically and overwrites the oldest. A
+    well-placed radio on a busy mesh heard 865 different adverts a day over 4.5 days.</p>
 
+  <h2 id="x1-radio">LR2021 driver fixes<a class="anchor" href="#x1-radio" aria-label="Copy link to this section">#</a></h2>
+  <p>For boards with an LR2021 (X1, AB Labs XIAO and WisBlock NiceRF). All are on with nothing to set.</p>
+  <ul>
+    <li><strong>Full transmit power.</strong> RadioLib's power table for the LR2021 stops rising at about 14 dBm,
+      whatever you set. This uses Semtech's reference table, so settings up to 22 dBm give the power they say.</li>
+    <li><strong>Semtech firmware patch.</strong> Semtech says to load a patch into the radio after every reset;
+      RadioLib never does. It's now loaded at boot.</li>
+    <li><strong>AGC reset fix.</strong> With <code>agc.reset.interval</code> turned on, the radio was left asleep after
+      each reset: packets were missed and queued messages didn't send. It now wakes and recalibrates properly.</li>
+    <li><strong>Correct boosted-gain status.</strong> The boot log always said RX boosted gain was off, even when it
+      was on.</li>
+    <li><strong>SIMO power supply</strong> (X1 and AB Labs XIAO). The radio runs from its built-in DC-DC converter,
+      which uses less current.</li>
+  </ul>
+
+  <h2 id="ina219">INA219 shunt setting<a class="anchor" href="#ina219" aria-label="Copy link to this section">#</a></h2>
+  <p>The INA219 current sensor's readings assumed a 0.1 ohm shunt resistor. Set yours with
+    <code>sensor set ina219_shunt &lt;ohms&gt;</code> (for example <code>0.01</code> for a board marked R010). It's
+    saved and survives a reboot. <code>sensor get ina219_shunt</code> shows it; it only appears in
+    <code>sensor list</code> if an INA219 was found at boot. The most it can measure is 0.32 V divided by the shunt:
+    3.2 A with 0.1 ohm, 32 A with 0.01 ohm.</p>
+
+  <div class="part" id="part-builds">Builds</div>
   <h2 id="how-the-builds-are-made">How the builds are made<a class="anchor" href="#how-the-builds-are-made" aria-label="Copy link to this section">#</a></h2>
   <p>The builds come from <a href="https://github.com/beala/MeshCore/tree/beala/main"><code>beala/main</code></a>, the
-    fork's own main line. Every 30 minutes, and whenever <code>beala/main</code> changes, a GitHub workflow in
-    <a href="https://github.com/beala/MeshCore">beala/MeshCore</a> merges in the newest upstream <code>dev</code>, builds
-    all boards in parallel, and publishes a <a href="https://github.com/beala/MeshCore/releases">release</a> tagged
-    <code>beala-&lt;commit&gt;</code>. This site checks for new releases every 15 minutes and republishes.</p>
-  <p>The release notes list what changed since the previous release, with a link to the full diff against upstream.
-    The branch names next to each feature above are where that change is kept for sending upstream.</p>
+    fork's own main line: upstream MeshCore's <code>dev</code> branch, merged in by hand from time to time, plus
+    everything on this page. Whenever <code>beala/main</code> changes, a GitHub workflow in
+    <a href="https://github.com/beala/MeshCore">beala/MeshCore</a> builds all boards in parallel and publishes a
+    <a href="https://github.com/beala/MeshCore/releases">release</a> tagged <code>beala-&lt;commit&gt;</code>. A build
+    with any compiler warning fails, and the tests and fuzzers run before a change goes in. This site checks for new
+    releases every 15 minutes and republishes.</p>
+  <p>The release notes list what changed since the previous release, with a link to the full diff against upstream.</p>
+
   <footer><span>fluxcore / independent MeshCore fork</span><a href="/">fluxcore.party</a><span class="credit">A project from AB Labs LLC and Unmatched Designs</span></footer>
 </main>
 <script>
