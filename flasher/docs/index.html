@@ -1226,6 +1226,11 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       is refused until real time catches up, and a reboot no longer clears that: remove and add the admin again with
       <code>setperm</code>. Requests for status or telemetry can still be replayed after a reboot, and so can a
       room-password user's login and posts.</li>
+    <li><strong>The clock doesn't jump after 48.5 days</strong> (nRF52 boards without a clock chip, companions
+      too). After 48.5 days without a restart the clock leapt 28 hours ahead, and no command moves a clock back, so
+      the node stayed a day ahead until it restarted. The cause was the board's millisecond counter stepping when
+      the system's own counter rolled over; these builds use a counter that rolls over cleanly, which also puts
+      right every other timer that read it.</li>
     <li><strong>Telemetry subscriptions are checked.</strong> A subscriber's list of values to watch could make a
       repeater or sensor write past the end of that subscriber's record, into the next client's key or the count of
       clients. Any read-only user could do it; on a sensor, anyone who can log in. Lists whose values don't fit are
