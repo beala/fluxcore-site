@@ -79,7 +79,7 @@
     <div><span>Your radio</span><p><a href="#find-me">Find me</a><a href="#alerts">Buzzer, LED, charging</a><a href="#ble-sync">Bluetooth sync</a><a href="#ble-power">Bluetooth power</a><a href="#app">The app</a></p></div>
     <div><span>Repeaters</span><p><a href="#car-repeater">Car repeater</a><a href="#repeater-clock">Repeater clock</a></p></div>
     <div><span>Security</span><p><a href="#pairing-security">Pairing security</a><a href="#encryption">Encryption v2</a><a href="#key-randomness">Key randomness</a><a href="#parser-fixes">Parser fixes</a></p></div>
-    <div><span>Diagnostics and fixes</span><p><a href="#fingerprints">Radio fingerprints</a><a href="#commands">Radio diagnostics</a><a href="#flash-wear">Flash wear</a><a href="#x1-radio">LR2021 fixes</a><a href="#ina219">INA219</a></p></div>
+    <div><span>Diagnostics and fixes</span><p><a href="#fingerprints">Radio fingerprints</a><a href="#commands">Radio diagnostics</a><a href="#flash-wear">Flash wear</a><a href="#x1-radio">LR2021 fixes</a><a href="#server-fixes">Repeater and sensor fixes</a><a href="#ina219">INA219</a></p></div>
     <div><span>Builds</span><p><a href="#how-the-builds-are-made">How the builds are made</a></p></div>
   </div>
 
@@ -189,6 +189,7 @@
     <tr><td><a href="#fingerprints">Radio fingerprints</a></td><td>LR2021 companions</td><td>On</td></tr>
     <tr><td><a href="#x1-radio">LR2021 driver fixes</a></td><td>LR2021 boards</td><td>On</td></tr>
     <tr><td><a href="#commands">Radio diagnostics</a></td><td>LR2021 boards</td><td>On</td></tr>
+    <tr><td><a href="#server-fixes">Repeater, room server and sensor fixes</a></td><td>Repeaters, room servers, sensors</td><td>On</td></tr>
     <tr><td><a href="#flash-wear">Flash wear counter</a></td><td>nRF52 boards</td><td>On</td></tr>
     <tr><td><a href="#ina219">INA219 shunt setting</a></td><td>Boards with an INA219</td><td>0.1 ohm</td></tr>
   </table>
@@ -1163,6 +1164,14 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   <pre><code>&gt; G13 -112dBm -6.5dB 4s; G9 -87dBm 8.0dB 31s</code></pre>
   <p>Higher gain steps mean the radio amplified a weaker signal. Useful for spotting a receiver that's being overloaded by a nearby transmitter (low gain steps on weak packets). Before anything is received: <code>&gt; no packets received yet</code></p>
 
+  <h3 id="radio-fifo"><code>get radio.fifo</code><a class="anchor" href="#radio-fifo" aria-label="Copy link to this section">#</a></h3>
+  <p>Since the radio started: how many packets were read with the next packet already arriving behind them (both are
+    read), and how many times the radio's receive buffer held more than could be told apart and was emptied (those
+    packets were lost). See <a href="#x1-radio">Packets close together</a>.</p>
+  <pre><code>&gt; 12 kept, 0 emptied</code></pre>
+  <p><code>emptied</code> going up means the radio's processor was busy for longer than a whole packet takes to
+    arrive.</p>
+
   <h2 id="flash-wear">Flash wear<a class="anchor" href="#flash-wear" aria-label="Copy link to this section">#</a></h2>
   <p>Flash memory wears a little with every erase, and neither the nRF52 nor an external flash chip keeps a count
     of its own, a list of bad blocks, or any other sign of how close it is to failing. So the firmware counts what
@@ -1192,10 +1201,35 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       RadioLib never does. It's now loaded at boot.</li>
     <li><strong>AGC reset fix.</strong> With <code>agc.reset.interval</code> turned on, the radio was left asleep after
       each reset: packets were missed and queued messages didn't send. It now wakes and recalibrates properly.</li>
+    <li><strong>Packets close together.</strong> The LR2021 keeps receiving after a packet and adds each one's bytes
+      to a single buffer as they arrive. Reading a packet a little late used to empty that buffer, which threw away the
+      start of the next packet already on the air, so that packet was lost. Reading very late returned two packets
+      mixed into one, marked as good, which a repeater would pass on. Now each finished packet is read on its own and
+      the one still arriving is left alone; if two have finished and can't be told apart, both are dropped and nothing
+      wrong is passed on. Mainline firmware has the same fault on every LR2021 board.
+      <a href="#radio-fifo"><code>get radio.fifo</code></a> counts both cases.</li>
     <li><strong>Correct boosted-gain status.</strong> The boot log always said RX boosted gain was off, even when it
       was on.</li>
     <li><strong>SIMO power supply</strong> (X1 and AB Labs XIAO). The radio runs from its built-in DC-DC converter,
       which uses less current.</li>
+  </ul>
+
+  <h2 id="server-fixes">Repeater, room server and sensor fixes<a class="anchor" href="#server-fixes" aria-label="Copy link to this section">#</a></h2>
+  <p>Faults in mainline firmware, fixed here. On with nothing to set.</p>
+  <ul>
+    <li><strong>Recorded admin commands don't work again after a reboot.</strong> A node accepts an admin's command
+      only if its time is newer than the last one it accepted from that admin. That time was forgotten at every
+      reboot or power cut, so anyone who had recorded a command off the air (<code>reboot</code>,
+      <code>password</code>, <code>set radio</code>) could send it again and have it obeyed. The node now saves it
+      before running the command and reads it back at boot. It costs one small flash write per admin command or
+      login; nobody but an admin can cause a write. If an admin's clock was ahead when it sent a command, that admin
+      is refused until real time catches up, and a reboot no longer clears that: remove and add the admin again with
+      <code>setperm</code>. Requests for status or telemetry can still be replayed after a reboot, and so can a
+      room-password user's login and posts.</li>
+    <li><strong>Telemetry subscriptions are checked.</strong> A subscriber's list of values to watch could make a
+      repeater or sensor write past the end of that subscriber's record, into the next client's key or the count of
+      clients. Any read-only user could do it; on a sensor, anyone who can log in. Lists whose values don't fit are
+      now refused. A GPS entry fits with at most one small entry before it.</li>
   </ul>
 
   <h2 id="ina219">INA219 shunt setting<a class="anchor" href="#ina219" aria-label="Copy link to this section">#</a></h2>
