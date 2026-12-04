@@ -563,6 +563,22 @@
       paging channel within range of the repeater.</li>
   </ul>
 
+  <h3 id="repeater-clock-flash">What it writes to flash<a class="anchor" href="#repeater-clock-flash" aria-label="Copy link to this section">#</a></h3>
+  <p>Flash memory wears a little each time it is erased, so the repeater saves as little as it can: the time every
+    6 hours (so a power cut can't put the clock back further than that), and its correction when that has changed,
+    at most every 6 hours. That is 4 to 8 small saves a day.</p>
+  <ul>
+    <li><strong>AB Labs XIAO nRF52 LR2021:</strong> saved to the XIAO's separate 2&nbsp;MB flash chip, which is
+      rated for 100,000 erases. At this rate the busiest spot would take over 20 years to get there.</li>
+    <li><strong>AB Labs WisBlock NiceRF LR2021:</strong> saved to the nRF52's own flash, the only flash that board
+      has, rated for 10,000 erases a page. By the filesystem's code the busiest page is erased 12 to 24 times a day,
+      which reaches the rating in 1 to 2 years. The rating is a guaranteed minimum and chips usually go well past
+      it. For scale, a companion radio rewrites its whole contact list after every advert it hears from a contact,
+      hundreds of times a day on a busy mesh.</li>
+  </ul>
+  <p>Neither chip keeps a wear count, so these figures come from the code and haven't been counted on a board. The
+    working is in <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clock_calibration.md#flash-writes">docs/clock_calibration.md</a>.</p>
+
   <h3 id="repeater-clock-commands">Commands<a class="anchor" href="#repeater-clock-commands" aria-label="Copy link to this section">#</a></h3>
   <p>From the repeater's command line (USB or remote admin).</p>
   <div class="table-wrap">
