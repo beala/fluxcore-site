@@ -311,6 +311,14 @@
     while the app is busy and slows it down again after 15 seconds of quiet, so while the app sits idle it uses
     no more battery than before (see <a href="#ble-sync">below</a>).
     <span class="branch">beala/main</span></p>
+  <p><strong>See how hard the flash is being worked.</strong> Flash memory wears a little with every erase, and the
+    chip keeps no count of its own. <code>get flash.wear</code> shows what the firmware has written since power-up:
+    <code>&gt; 3.2 h: 1840 page erases (13800/day), 5210 KB written, 412 syncs | worst page D4000: 510 (3825/day, 10000 in 3 days)</code>.
+    That is page erases and their rate, and the busiest page with how long it would take to reach the 10,000 erases
+    the chip is rated for (a guaranteed minimum; chips usually last longer). A companion rewrites its whole contact
+    list after every advert it hears from a contact, so on a busy mesh the numbers are large. Works on companions
+    and repeaters.
+    <span class="branch">beala/main</span></p>
   <p><strong>Stronger Bluetooth.</strong> Bluetooth transmits at +8 dBm, the chip's maximum, instead of +4: about
     one and a half times the range in the open. The T1000-E and X1 stay at 0 dBm to save battery. Change it with
     <code>set ble.tx</code> (see <a href="#ble-power">below</a>).
