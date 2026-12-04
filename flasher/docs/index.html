@@ -75,6 +75,7 @@
     <a href="#clone-takeover">One key, several radios</a>
     <a href="#car-repeater">Car repeater</a>
     <a href="#flood-retry">Flood retry</a>
+    <a href="#repeater-clock">Repeater clock</a>
     <a href="#chat-commands">Commands in a chat</a>
     <a href="#key-randomness">Key randomness</a>
     <a href="#find-me">Find me</a>
@@ -92,8 +93,8 @@
     <tr><th>Board</th><th>Radio</th><th>Firmware</th></tr>
     <tr><td>Heltec Mesh Node T1</td><td>SX1262</td><td>Companion BLE</td></tr>
     <tr><td>Seeed SenseCAP MeshTracker X1</td><td>LR2021</td><td>Companion BLE</td></tr>
-    <tr><td>AB Labs XIAO nRF52 + Wio-LR2021</td><td>LR2021</td><td>Companion BLE</td></tr>
-    <tr><td>AB Labs WisBlock NiceRF LR2021 (RAK3401 + NiceRF LoRa2021F33)</td><td>LR2021</td><td>Companion BLE</td></tr>
+    <tr><td>AB Labs XIAO nRF52 + Wio-LR2021</td><td>LR2021</td><td>Companion BLE, Repeater (<a href="#repeater-clock">clock correction</a>)</td></tr>
+    <tr><td>AB Labs WisBlock NiceRF LR2021 (RAK3401 + NiceRF LoRa2021F33)</td><td>LR2021</td><td>Companion BLE, Repeater (<a href="#repeater-clock">clock correction</a>)</td></tr>
     <tr><td>RAK WisMesh Tag</td><td>SX1262</td><td>Companion BLE</td></tr>
     <tr><td>Seeed SenseCAP T1000-E</td><td>LR1110</td><td>Companion BLE, Repeater (<a href="#car-repeater">car repeater</a>)</td></tr>
     <tr><td>RAK WisMesh 1W Booster (3401)</td><td>SX1262</td><td>Repeater</td></tr>
@@ -203,6 +204,9 @@
     <li><strong>Meshtastic channel.</strong> With <code>mt on</code>, the radio also listens to Meshtastic LongFast and
       shows its texts in the app as one more channel. Receive only; the radio chip hops between the two networks by
       itself (see <a href="#meshtastic">below</a>).
+      <span class="branch">beala/main</span></li>
+    <li><strong>Repeater clock.</strong> The two AB Labs repeater builds keep their clock right from the radio's
+      own crystal, the mesh around them and, in the US, pager transmitters (see <a href="#repeater-clock">below</a>).
       <span class="branch">beala/main</span></li>
     <li><strong>Weather sensors.</strong> With <code>wx on</code>, readings from Ecowitt, Ambient Weather, other Fine
       Offset and La Crosse View sensors show in the app as a "Weather" channel. The radio steps away from the mesh only around each
@@ -524,6 +528,59 @@
   <p>Adverts, traces, and the last hand-off to the recipient are never resent: nobody passes those on, so there's
     no repeat to listen for. More detail and bench results are in
     <a href="https://github.com/beala/MeshCore/blob/beala/flood-retry/docs/flood_retry.md">docs/flood_retry.md</a>.</p>
+
+  <h2 id="repeater-clock">Repeater clock<a class="anchor" href="#repeater-clock" aria-label="Copy link to this section">#</a></h2>
+  <p>A repeater sits on a roof or a hill for months with nobody setting its clock. That clock runs on a small
+    crystal that is off by tens of parts per million and moves with temperature: the board measured lost over a
+    second a day indoors, and outdoors it is worse. The repeater builds for the two AB Labs LR2021 boards correct it,
+    with nothing to set up. The correction only changes how fast the clock runs. The radio's frequency is never moved.</p>
+  <p>It uses the best of three references it has:</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Reference</th><th>How</th><th>Left over (measured against GPS)</th></tr>
+    <tr><td>The radio's crystal</td><td>The LR2021's crystal is temperature compensated and far steadier than the clock's. The clock is compared with it every 30 seconds. Nothing is sent or received</td><td>About 0.1&nbsp;ppm: 0.009&nbsp;s a day</td></tr>
+    <tr><td>The mesh</td><td>Every packet heard says how far the sender's crystal is from this one. The middle of all the radios heard in the last hour (at least 5) is taken as right</td><td>About 0.16&nbsp;ppm: 0.014&nbsp;s a day. It also catches a radio crystal that is itself well off</td></tr>
+    <tr><td>Pager transmitters (US)</td><td>FLEX paging networks send frames on a grid locked to GPS. The repeater listens to a pager channel for about 4 seconds every 20 minutes and times the frames</td><td>About 0.01&nbsp;ppm: under a millisecond a day</td></tr>
+  </table>
+  </div>
+  <p>The first two are on from the start. The pager one is off until you give it a channel, because it takes the
+    radio away from the mesh for 0.3% of the time and the channel differs from place to place. In the US the
+    channels are around 929 to 932&nbsp;MHz; a site such as RadioReference lists the ones near you. A channel that
+    never gives a frame in a day is dropped, so a wrong guess costs nothing for long.</p>
+
+  <h3 id="repeater-clock-time">Setting the time from pager frames<a class="anchor" href="#repeater-clock-time" aria-label="Copy link to this section">#</a></h3>
+  <p>Pager frames also say what time it is: every frame carries its place in the hour, and some carry the date and
+    time. With <code>set clk.time on</code> the repeater sets its clock from them, so one that reboots, or loses
+    power, gets the right time back by itself. On the bench that set the clock to within a millisecond of GPS.</p>
+  <ul>
+    <li>After a reboot the clock comes back a few seconds behind and the next frame fixes it, within a few minutes.</li>
+    <li>After a power cut or a firmware update it needs a frame with the date and time. How long that takes is up to
+      the pager network: the one measured sent them for an hour or two at a stretch with hours between, so it took
+      from minutes to most of a night.</li>
+    <li>While the clock needs the time the repeater listens for about a second more every 4 minutes; once it is set,
+      once an hour.</li>
+    <li>Off by default. Pager signals aren't signed (neither is GPS): faking one takes a transmitter on a licensed
+      paging channel within range of the repeater.</li>
+  </ul>
+
+  <h3 id="repeater-clock-commands">Commands<a class="anchor" href="#repeater-clock-commands" aria-label="Copy link to this section">#</a></h3>
+  <p>From the repeater's command line (USB or remote admin).</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>get clk.cal</code></td><td>The clock's error, the reference in use and each one's estimate, for example <code>&gt; flex: -15.412 ppm, flex | radio -15.673 (20/0) | off +0.261 | mesh +0.006 (10) | flex +0.261</code></td></tr>
+    <tr><td><code>set clk.cal off|radio|mesh|flex</code></td><td>The best reference allowed. Starts at <code>mesh</code>; <code>off</code> stops correcting</td></tr>
+    <tr><td><code>set clk.flex &lt;MHz&gt;</code><br><code>set clk.flex off</code></td><td>The pager channel to listen to, for example <code>set clk.flex 929.9375</code>. Use <code>set clk.cal flex</code> with it</td></tr>
+    <tr><td><code>get clk.flex</code></td><td>The channel, how many listens caught a frame, and the signal strength</td></tr>
+    <tr><td><code>set clk.flex.every &lt;min&gt;</code></td><td>Minutes between listens (20 to start with)</td></tr>
+    <tr><td><code>set clk.time on|off</code></td><td>Set the clock from pager frames</td></tr>
+    <tr><td><code>get clk.time</code></td><td>Whether the clock is set, the last frame's number and how far the clock was from it</td></tr>
+  </table>
+  </div>
+  <p>A strong transmitter a few metres from the repeater's antenna covers some pager frames. The correction rides
+    through that; setting the time takes longer. LR2021 only: the method needs that chip's running count of its
+    crystal. More detail and the measurements are in
+    <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/clock_calibration.md">docs/clock_calibration.md</a>.</p>
 
   <h2 id="clone-takeover">One key, several radios<a class="anchor" href="#clone-takeover" aria-label="Copy link to this section">#</a></h2>
   <p>You can load the same private key onto more than one companion, say one at home and one you carry, and both

@@ -30,6 +30,17 @@
               "download": "AB_Xiao_nrf52_LR2021_companion_radio_ble.*?\\.uf2"
             }
           }
+        },
+        {
+          "class": "community",
+          "role": "repeater",
+          "github": {
+            "type": "repeater",
+            "files": {
+              "flash": "AB_Xiao_nrf52_LR2021_repeater.*?\\.zip",
+              "download": "AB_Xiao_nrf52_LR2021_repeater.*?\\.uf2"
+            }
+          }
         }
       ]
     },
@@ -46,6 +57,17 @@
             "files": {
               "flash": "ab_labs_wisblock_nicerf_LoRa2021F33-2G4_companion_radio_ble.*?\\.zip",
               "download": "ab_labs_wisblock_nicerf_LoRa2021F33-2G4_companion_radio_ble.*?\\.uf2"
+            }
+          }
+        },
+        {
+          "class": "community",
+          "role": "repeater",
+          "github": {
+            "type": "repeater",
+            "files": {
+              "flash": "ab_labs_wisblock_nicerf_LoRa2021F33-2G4_repeater.*?\\.zip",
+              "download": "ab_labs_wisblock_nicerf_LoRa2021F33-2G4_repeater.*?\\.uf2"
             }
           }
         }
