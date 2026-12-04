@@ -994,8 +994,9 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
   </ul>
   <p><strong>Working with radios that don't have it:</strong> repeaters relay v2 like any other message, and radios without
     v2 quietly ignore it. Everything starts on the old format. You switch a contact or channel to v2 once the other side
-    has it. When a contact sends you v2, your radio starts replying in v2 by itself, but nothing ever switches back to the
-    old format automatically. <code>v2only</code> refuses the old format from that contact or channel entirely.</p>
+    has it. When a contact sends you v2, your radio starts replying in v2 by itself, and a private channel switches the
+    same way when one member sends v2 there. Public and hashtag channels never switch by themselves, because anyone can
+    make their keys. Nothing ever switches back to the old format automatically. <code>v2only</code> refuses the old format from that contact or channel entirely.</p>
   <p><strong>Cost:</strong> about 7 more bytes per message on average. 160-character texts still fit.</p>
   <p><strong>What it doesn't fix:</strong> channel members can still read everything and post under any name; public and
     hashtag channels aren't private; someone who records messages and later steals your radio's key can read them;
@@ -1010,7 +1011,7 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
     <tr><td><code>set crypto v2only Alice</code></td><td>Send v2 and refuse old-format messages from Alice</td></tr>
     <tr><td><code>set crypto legacy Alice</code></td><td>Back to the old format (the default)</td></tr>
     <tr><td><code>get crypto Alice</code></td><td>Show Alice's setting</td></tr>
-    <tr><td><code>set crypto.ch v2 1</code><br><code>get crypto.ch 1</code></td><td>The same for a channel, by number or name. Channels never switch by themselves</td></tr>
+    <tr><td><code>set crypto.ch v2 1</code><br><code>get crypto.ch 1</code></td><td>The same for a channel, by number or name. Public and hashtag channels change only this way</td></tr>
     <tr><td><code>get crypto</code></td><td>Channels not on legacy, and how many contacts are on v2</td></tr>
     <tr><td><code>set crypto.recover</code></td><td>Only needed if saved settings were lost (see below)</td></tr>
     <tr><td><code>get crypto.bench</code></td><td>Times decryption on this radio with a test key, and says whether AES runs on hardware (<code>aes=hw</code>) or software</td></tr>
