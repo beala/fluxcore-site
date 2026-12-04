@@ -1231,6 +1231,13 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       the node stayed a day ahead until it restarted. The cause was the board's millisecond counter stepping when
       the system's own counter rolled over; these builds use a counter that rolls over cleanly, which also puts
       right every other timer that read it.</li>
+    <li><strong>A quiet node can still send</strong> (every board, companions too). A node that sent nothing for
+      24.8 days then refused to send anything for up to another 24.8 days, and the packets waiting to go filled
+      the memory that received packets need. A listen-only companion or a quiet repeater with adverts off could
+      reach it.</li>
+    <li><strong>Screens and Bluetooth don't stick after 49.7 days</strong> (companions too). When the millisecond
+      counter rolled over, a screen could stop refreshing or switching off, and some timers stopped, for days or
+      weeks.</li>
     <li><strong>Telemetry subscriptions are checked.</strong> A subscriber's list of values to watch could make a
       repeater or sensor write past the end of that subscriber's record, into the next client's key or the count of
       clients. Any read-only user could do it; on a sensor, anyone who can log in. Lists whose values don't fit are
