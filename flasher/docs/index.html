@@ -1231,6 +1231,20 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       the node stayed a day ahead until it restarted. The cause was the board's millisecond counter stepping when
       the system's own counter rolled over; these builds use a counter that rolls over cleanly, which also puts
       right every other timer that read it.</li>
+    <li><strong>The clock survives a restart</strong> (boards without a clock chip, companions too). Any restart,
+      whether a <code>reboot</code>, a crash or the watchdog, put a repeater's clock back to May 2024. Other nodes
+      then ignored its adverts as older than ones they had already heard, until someone set its clock. A companion
+      went back to the last time one of its contacts changed, which could be weeks old. Now:
+      <ul>
+        <li>nRF52 boards keep the clock through a restart.</li>
+        <li>The clock is saved to flash every 6 hours, and when it is set by more than that. After a power cut it
+          starts from the saved time: up to 6 hours behind, plus the time without power, until an app, GPS or a
+          command sets it. That is four small flash writes a day.</li>
+        <li>A companion no longer sets its clock from its contacts at start.</li>
+      </ul>
+      <code>clkreboot</code> clears the kept and saved time, which is how to undo a clock set too far ahead. It
+      is a repeater command as before, and now a companion console command too. Crash reports and flash-wear counts are kept through a restart the same way; on small builds such as a
+      repeater they could be lost before.</li>
     <li><strong>A quiet node can still send</strong> (every board, companions too). A node that sent nothing for
       24.8 days then refused to send anything for up to another 24.8 days, and the packets waiting to go filled
       the memory that received packets need. A listen-only companion or a quiet repeater with adverts off could
