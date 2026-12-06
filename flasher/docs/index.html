@@ -1245,6 +1245,10 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       <code>clkreboot</code> clears the kept and saved time, which is how to undo a clock set too far ahead. It
       is a repeater command as before, and now a companion console command too. Crash reports and flash-wear counts are kept through a restart the same way; on small builds such as a
       repeater they could be lost before.</li>
+    <li><strong>An empty ACK is ignored</strong> (companions). An ACK is four plain bytes that anyone in range
+      can send. One made of four zeros matched a message that had already been confirmed, so the companion
+      reported another delivery and, when the ACK came by flood, sent a path packet to that contact along its
+      route. A room server connection could be made to look alive the same way. Empty slots no longer match.</li>
     <li><strong>A quiet node can still send</strong> (every board, companions too). A node that sent nothing for
       24.8 days then refused to send anything for up to another 24.8 days, and the packets waiting to go filled
       the memory that received packets need. A listen-only companion or a quiet repeater with adverts off could
