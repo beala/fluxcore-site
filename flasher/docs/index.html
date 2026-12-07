@@ -75,7 +75,7 @@
   <div class="toc" aria-label="On this page">
     <div><span>Start here</span><p><a href="#latest-build">Latest build</a><a href="#boards">Boards</a><a href="#flashing">Flashing</a><a href="#pairing">Pairing</a><a href="#where-commands">Where to type commands</a><a href="#differences">What's different</a></p></div>
     <div><span>Listening (LR2021 radios)</span><p><a href="#listening">Sharing the radio</a><a href="#meshtastic">Meshtastic</a><a href="#weather">Weather sensors</a><a href="#aircraft">Aircraft</a><a href="#airport-weather">Airport weather</a><a href="#meters">Utility meters</a></p></div>
-    <div><span>Messages</span><p><a href="#damaged">Damaged packets</a><a href="#flood-retry">Flood retry</a><a href="#chat-commands">Commands in a chat</a><a href="#clone-takeover">One key, several radios</a></p></div>
+    <div><span>Messages</span><p><a href="#damaged">Damaged packets</a><a href="#flood-retry">Flood retry</a><a href="#chat-commands">Commands in a chat</a><a href="#blocking">Blocking</a><a href="#clone-takeover">One key, several radios</a></p></div>
     <div><span>Your radio</span><p><a href="#find-me">Find me</a><a href="#alerts">Buzzer, LED, charging</a><a href="#ble-sync">Bluetooth sync</a><a href="#ble-power">Bluetooth power</a><a href="#app">The app</a></p></div>
     <div><span>Repeaters</span><p><a href="#car-repeater">Car repeater</a><a href="#repeater-clock">Repeater clock</a></p></div>
     <div><span>Security</span><p><a href="#pairing-security">Pairing security</a><a href="#encryption">Encryption v2</a><a href="#key-randomness">Key randomness</a><a href="#parser-fixes">Parser fixes</a></p></div>
@@ -174,6 +174,7 @@
     <tr><td><a href="#damaged">Damaged packets</a></td><td>All companions</td><td>Off: <code>dmg on</code></td></tr>
     <tr><td><a href="#flood-retry">Flood retry</a></td><td>All</td><td>On for companions (1 resend), off for repeaters</td></tr>
     <tr><td><a href="#chat-commands">Commands in a chat</a></td><td>All companions</td><td>On</td></tr>
+    <tr><td><a href="#blocking">Blocking people, names and phrases</a></td><td>All companions</td><td>No rules until you add one</td></tr>
     <tr><td><a href="#clone-takeover">One key, several radios</a></td><td>All companions</td><td>Radio console always there; roles when you take over</td></tr>
     <tr><td><a href="#find-me">Find a lost radio</a></td><td>Companions; ranging needs two LR2021s</td><td>Needs <code>set find.allow</code></td></tr>
     <tr><td><a href="#alerts">Buzzer, vibration, LED switches</a></td><td>Companions with those parts</td><td>Buzzer off on T1 and T1000-E</td></tr>
@@ -534,6 +535,60 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
     text. More detail is in
     <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/chat_commands.md">docs/chat_commands.md</a>.</p>
 
+  <h2 id="blocking">Blocking people, names and phrases<a class="anchor" href="#blocking" aria-label="Copy link to this section">#</a></h2>
+  <p>A companion can hide people. Block a name, a phrase or a radio, and its channel messages, adverts and direct
+    messages stop reaching the MeshCore app and the radio's screen. It happens in the radio, so it works with any app.
+    Your radio still relays what it blocks: it hides things from you, not from the mesh. Any companion, LR2021 or
+    not.</p>
+  <p><strong>From a chat in the MeshCore app</strong> (nothing is sent; the radio answers in the chat):</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Type</th><th>Where</th><th>What it does</th></tr>
+    <tr><td><code>/block</code></td><td>a channel</td><td>Lists the names heard on channels lately, to copy from</td></tr>
+    <tr><td><code>/block Bob</code></td><td>a channel</td><td>Hides Bob, and messages that mention him as @[Bob]</td></tr>
+    <tr><td><code>/unblock Bob</code></td><td>a channel</td><td>Shows Bob again</td></tr>
+    <tr><td><code>/block</code></td><td>a direct message</td><td>Hides this contact by its key: only this one radio, whatever it calls itself</td></tr>
+    <tr><td><code>/unblock</code></td><td>a direct message</td><td>Shows it again</td></tr>
+  </table>
+  </div>
+  <p><strong>From <a href="/app/">the fluxcore app</a></strong>: the Blocking tab lists the names heard on channels,
+    your contacts and the radios heard lately, each with a Block button; your rules with how often each caught
+    something; the last thing blocked; and a box to write your own rule and try it on a name or a message.</p>
+  <p><strong>From the console:</strong></p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>block user &lt;pattern&gt;</code></td><td>Hide a name, and @[name] mentions of it</td></tr>
+    <tr><td><code>block name &lt;pattern&gt;</code></td><td>Hide a name only</td></tr>
+    <tr><td><code>block msg &lt;pattern&gt;</code></td><td>Hide channel messages whose text matches</td></tr>
+    <tr><td><code>block key &lt;hex&gt;</code></td><td>Hide the one known radio whose key starts with this (refused if several do: type more)</td></tr>
+    <tr><td><code>block key &lt;hex&gt;*</code></td><td>Hide every radio whose key starts with this</td></tr>
+    <tr><td><code>block test &lt;text&gt;</code></td><td>Which rule would catch this name, or this <code>Name: message</code></td></tr>
+    <tr><td><code>unblock &lt;n&gt;</code><br><code>unblock all</code></td><td>Remove rule n (the ones after it move up), or all</td></tr>
+    <tr><td><code>get block</code></td><td>Rules, bytes used of 256, total caught</td></tr>
+    <tr><td><code>get block.list</code></td><td>The rules, numbered, with how often each caught something</td></tr>
+    <tr><td><code>get block.seen</code></td><td>Names heard on channels lately</td></tr>
+    <tr><td><code>get block.known [n] [pattern]</code></td><td>Contacts and radios heard lately, with their key, by name</td></tr>
+    <tr><td><code>get block.last</code></td><td>The last thing blocked, and the rule that caught it</td></tr>
+  </table>
+  </div>
+  <ul>
+    <li><strong>Patterns.</strong> <code>*</code> is any run of characters, <code>?</code> one; <code>\*</code>,
+      <code>\?</code> and <code>\\</code> are those characters. Letters match in either case. The pattern matches the
+      whole name or text, so a phrase anywhere is <code>*buy crypto*</code>. At most 31 bytes; all the rules share 256
+      bytes (about 25 to 40 rules).</li>
+    <li><strong>Names are easy to change</strong>, and a channel message carries only a name, so a name rule can be
+      dodged. A key rule can't, but only adverts and direct messages carry a key.</li>
+    <li><strong>Favourites</strong> are never caught by a name rule in an advert or a direct message (a key rule
+      still catches them).</li>
+    <li><strong>A blocked contact</strong> stays in your list, frozen: its name, location and route stop updating. Its
+      messages are still acknowledged. Delete the contact to stop that; the block keeps it from coming back.</li>
+    <li>Rules are saved in the settings and go along when you <a href="#clone-takeover">copy the radio</a>. Blocked
+      messages are dropped, not kept: unblocking brings nothing back. Damaged messages (<code>dmg on</code>) are
+      filtered too.</li>
+  </ul>
+  <p>Full write-up: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/blocking.md">docs/blocking.md</a>.</p>
+
   <h2 id="clone-takeover">One key, several radios<a class="anchor" href="#clone-takeover" aria-label="Copy link to this section">#</a></h2>
   <p>You can load the same private key onto more than one companion, say one at home and one you carry, and both
     show your messages. With more than one switched on, a message that arrives by flood reaches each of them and
@@ -753,6 +808,8 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       and heading, updated every 2 seconds.</li>
     <li><strong>Radios:</strong> the radios around you <a href="#fingerprints">told apart by frequency</a>, each drawn
       as a band on one frequency axis with its drift.</li>
+    <li><strong>Blocking:</strong> who your radio <a href="#blocking">hides</a>: block names heard on channels,
+      contacts and radios by key, or your own pattern, and see what each rule caught. Any companion.</li>
   </ul>
 
   <div class="part" id="part-repeaters">Repeaters</div>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>fluxcore app</title>
-<meta name="description" content="Connect to a fluxcore radio over Bluetooth: aircraft on a map, the radios around you by their frequency, weather sensors and utility meters, and the radio's command line.">
+<meta name="description" content="Connect to a fluxcore radio over Bluetooth: aircraft on a map, the radios around you by their frequency, weather sensors and utility meters, who the radio blocks, and the radio's command line.">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <meta name="theme-color" content="#050805">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23050805%22/%3E%3Crect x=%225%22 y=%224%22 width=%226%22 height=%228%22 fill=%22%233dff6e%22/%3E%3C/svg%3E">
@@ -137,6 +137,29 @@ main{flex:1;min-height:0;display:flex}
 #senunknown b{color:var(--hi);font-weight:400}
 #senunknown .unk{padding:4px 0;border-bottom:1px dashed var(--line)}
 #senunknown pre{white-space:pre-wrap;word-break:break-all;color:var(--hi);margin:4px 0}
+/* blocking */
+#blk{flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#blk > *{flex:none}
+#blk .bar{padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#blkstate{flex:1;min-width:200px;font-size:12px;color:var(--sub)}
+#blk section{border-bottom:1px solid var(--line);padding:8px 16px 10px}
+#blk h3{margin:0 0 6px;font-size:12px;font-weight:400;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
+#blk p{margin:4px 0;font-size:12px;color:var(--sub)}
+#blk ul{list-style:none;margin:0;padding:0}
+#blk li{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px;flex-wrap:wrap}
+#blk li:last-child{border-bottom:0}
+#blk li .who{flex:1;min-width:140px;color:var(--hi);font-size:13px;word-break:break-word}
+#blk li .meta{color:var(--sub)}
+#blk li code{color:var(--hi)}
+#blk li button{padding:3px 10px}
+#blk .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#blk select,#blk input[type=text],#blk input[type=search]{font:inherit;font-size:13px;background:#081008;color:var(--hi);border:1px solid var(--line);padding:4px 6px;border-radius:0}
+#blk input[type=text],#blk input[type=search]{flex:1;min-width:160px}
+#blk .chk{color:var(--sub);display:flex;gap:4px;align-items:center;font-size:12px}
+#blk .ans{font-size:12px;color:var(--hi);min-height:1.5em}
+#blk .ans.bad{color:var(--bad)}
+#blk .ans.good{color:var(--acid)}
+#blklast .who{color:var(--warn)}
 /* console */
 #con{flex-direction:column}
 #out{flex:1;overflow:auto;margin:0;padding:10px 16px;white-space:pre-wrap;word-break:break-word;font:13px/1.5 var(--mono)}
@@ -151,7 +174,7 @@ main{flex:1;min-height:0;display:flex}
   #air{flex-direction:column}
   #side{width:auto;height:42%;border-left:0;border-top:1px solid var(--line)}
   button{min-height:40px}
-  nav button{flex:1;min-height:42px}
+  nav button{flex:1;min-height:42px;padding:7px 2px;font-size:12px;min-width:0}
   #side .bar{flex-wrap:nowrap}
   #side .bar button{flex:1;padding:5px 6px;white-space:nowrap}
   #airstate{font-size:11px;padding:5px 10px}
@@ -176,11 +199,12 @@ main{flex:1;min-height:0;display:flex}
   <button data-tab="air" aria-selected="true">Aircraft</button>
   <button data-tab="rad" aria-selected="false">Radios</button>
   <button data-tab="sen" aria-selected="false">Sensors</button>
+  <button data-tab="blk" aria-selected="false">Blocking</button>
   <button data-tab="con" aria-selected="false">Console</button>
 </nav>
 <main>
   <section class="tab on" id="start">
-    <p>Connect to a fluxcore radio over Bluetooth to see the aircraft it hears on a map, the radios around it told apart by their frequency, the weather sensors and meters it hears, and to run its commands.</p>
+    <p>Connect to a fluxcore radio over Bluetooth to see the aircraft it hears on a map, the radios around it told apart by their frequency, the weather sensors and meters it hears, who it blocks, and to run its commands.</p>
     <button class="big" id="connect2">Connect a radio</button>
     <p id="support"></p>
   </section>
@@ -224,6 +248,43 @@ main{flex:1;min-height:0;display:flex}
     </div>
     <ul id="senlist"></ul>
     <div id="senunknown" hidden></div>
+  </section>
+  <section class="tab" id="blk">
+    <div class="bar"><span id="blkstate">…</span><button id="blkreload" class="quiet">Refresh</button></div>
+    <section id="blklastbox">
+      <h3>Last blocked</h3>
+      <ul id="blklast"></ul>
+    </section>
+    <section>
+      <h3>Rules</h3>
+      <p>Each with the times it caught something since the radio started. Blocked messages and adverts never reach the app or the screen; the radio still relays them.</p>
+      <ul id="blkrules"></ul>
+    </section>
+    <section>
+      <h3>Heard on channels lately</h3>
+      <div class="row"><label class="chk"><input type="checkbox" id="blkmention" checked> also hide messages that mention them as @[name]</label></div>
+      <ul id="blkseen"></ul>
+    </section>
+    <section>
+      <h3>Contacts and radios heard</h3>
+      <p>Block a radio by its key (only that one radio, whatever it calls itself), or by its name.</p>
+      <form class="row" id="blkfind"><input type="search" id="blkq" placeholder="Search names" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Search</button></form>
+      <ul id="blkknown"></ul>
+    </section>
+    <section>
+      <h3>Your own rule</h3>
+      <p><code>*</code> any run of characters, <code>?</code> one, <code>\*</code> <code>\?</code> <code>\\</code> themselves; letters in either case; the pattern matches the whole name or text, so a phrase is <code>*buy crypto*</code>. At most 31 bytes.</p>
+      <form class="row" id="blkadd">
+        <select id="blkkind">
+          <option value="user">name, and @[name] mentions</option><option value="name">name only</option>
+          <option value="msg">message text</option><option value="key">key (hex, end with * for a prefix)</option>
+        </select>
+        <input type="text" id="blkpat" placeholder="eg. *bot" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button>Add</button>
+      </form>
+      <form class="row" id="blktry"><input type="text" id="blktext" placeholder="Try it: a name, or Name: message" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="quiet">Try</button></form>
+      <div class="ans" id="blkans"></div>
+    </section>
   </section>
   <section class="tab" id="con">
     <pre id="out"></pre>

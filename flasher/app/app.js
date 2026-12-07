@@ -140,6 +140,7 @@ function showTab(name) {
   if (name === 'air') { map.invalidateSize(); pollAir(true); }
   if (name === 'rad') pollRadios(true);
   if (name === 'sen') { drawSensors(); pollSensors(true); }
+  if (name === 'blk') { loadBlocking(); if (!$('blkknown').innerHTML) findKnown(); }
   if (name === 'con') $('cmd').focus();
 }
 
@@ -574,6 +575,170 @@ $('radreset').onclick = async () => {
   await radio.cli('nodes.freq reset');
   radios.length = 0;
   pollRadios(true);
+};
+
+// ---------------------------------------------------------------- blocking
+// Who the radio hides (docs/blocking.md in MeshCore): rules by name, message text or key, kept in the
+// radio. Everything goes through console commands; the radio keeps its own list of names heard on
+// channels, so this page never reads messages (that would take them from the MeshCore app's queue).
+// Lists come a page at a time: '> <from>-<to> of <n>', one item per line, then 'next: <command> <n>'.
+
+const blkEsc = (s) => s.replace(/[\\*?]/g, (c) => '\\' + c);   // a name as a pattern matching only itself
+let blkBusy = false;
+
+// every item of a paged list; null if the firmware doesn't have it
+async function readLines(cmdAt, maxPages = 40) {
+  const items = [];
+  let start = 1;
+  for (let page = 0; page < maxPages; page++) {
+    const s = await radio.cli(cmdAt(start));
+    if (!s.startsWith('> ')) return /^Unknown/.test(s) ? null : items;
+    const lines = s.split('\n');
+    if (!/^> \d+-\d+ of \d+/.test(lines[0])) break;   // "> no rules" and the like: empty
+    let next = 0;
+    for (const l of lines.slice(1)) {
+      const m = /^next: .* (\d+)$/.exec(l);
+      if (m) next = Number(m[1]);
+      else items.push(l);
+    }
+    if (!next || next <= start) break;
+    start = next;
+  }
+  return items;
+}
+
+// "<n> <hits> <kind> <pattern>"
+function parseRule(l) {
+  const m = /^(\d+) (\d+) (user|name|msg|key) (.*)$/.exec(l);
+  return m ? { n: Number(m[1]), hits: Number(m[2]), kind: m[3], pat: m[4] } : null;
+}
+
+// "<n> <kind> <pattern>": the rule a 'block test' or 'get block.last' reply names
+function parseRef(l) {
+  const m = /^(\d+) (user|name|msg|key) (.*)$/.exec(l);
+  return m ? { n: Number(m[1]), kind: m[2], pat: m[3] } : null;
+}
+
+const KIND_WORDS = { user: 'name + mentions', name: 'name', msg: 'message', key: 'key' };
+
+async function blkRun(cmd) {
+  const r = await radio.cli(cmd);
+  log('cmd', '> ' + cmd);
+  log(/^Error/.test(r) ? 'err' : 'note', r);
+  return r;
+}
+
+async function loadBlocking() {
+  if (blkBusy || !radio.connected) return;
+  blkBusy = true;
+  try {
+    const st = await radio.cli('get block');
+    if (!st.startsWith('> ')) {
+      $('blkstate').textContent = 'This radio’s firmware can’t block yet: update it at fluxcore.party/flash';
+      for (const id of ['blklast', 'blkrules', 'blkseen', 'blkknown']) $(id).innerHTML = '';
+      return;
+    }
+    $('blkstate').textContent = st.replace(/^> /, '');
+    await drawLast();
+    const rules = ((await readLines((n) => 'get block.list ' + n)) || []).map(parseRule).filter(Boolean);
+    $('blkrules').innerHTML = rules.length ? rules.map((r) =>
+      `<li><span class="who"><code>${esc(r.pat)}</code></span><span class="meta">${KIND_WORDS[r.kind]} · ${r.hits === 255 ? '255+' : r.hits} caught</span>` +
+      `<button class="quiet" data-unblock="${r.n}" data-what="${esc(r.kind + ' ' + r.pat)}">Remove</button></li>`).join('')
+      : '<li class="meta">No rules.</li>';
+    const seen = (await readLines((n) => 'get block.seen ' + n)) || [];
+    $('blkseen').innerHTML = seen.length ? seen.map((name) =>
+      `<li><span class="who">${esc(name)}</span><button data-blockname="${esc(name)}">Block</button></li>`).join('')
+      : '<li class="meta">No names heard on channels since the radio started.</li>';
+    wireBlocking();
+  } catch (e) {
+    $('blkstate').textContent = e.message;
+  } finally {
+    blkBusy = false;
+  }
+}
+
+async function drawLast() {
+  const s = await radio.cli('get block.last');
+  const lines = s.replace(/^> /, '').split('\n');
+  if (/^nothing blocked/.test(lines[0]) || lines.length < 2) {
+    $('blklast').innerHTML = `<li class="meta">${esc(lines[0])}</li>`;
+    return;
+  }
+  const r = parseRef(lines[0]);
+  const m = /^(\w+): (.*)$/.exec(lines[1]) || [];
+  $('blklast').innerHTML = `<li><span class="who">${esc(m[2] || '(no name)')}</span><span class="meta">${esc(m[1] || '')}` +
+    (r ? ` · by <code>${esc(r.pat)}</code></span><button class="quiet" data-unblock="${r.n}" data-what="${esc(r.kind + ' ' + r.pat)}">Remove that rule</button>`
+       : ' · its rule was removed since</span>') + '</li>';
+}
+
+async function findKnown() {
+  const q = $('blkq').value.trim();
+  const filter = q ? `*${blkEsc(q)}*` : '';
+  if (filter.length > 31) { $('blkknown').innerHTML = '<li class="meta">Search for a shorter part of the name.</li>'; return; }
+  $('blkknown').innerHTML = '<li class="meta">Looking…</li>';
+  try {
+    const rows = (await readLines((n) => `get block.known ${n}${filter ? ' ' + filter : ''}`, q ? 40 : 4)) || [];
+    $('blkknown').innerHTML = rows.length ? rows.map((l) => {
+      const m = /^([0-9a-f]{14}) ([ch]) (.*)$/.exec(l);
+      if (!m) return '';
+      return `<li><span class="who">${esc(m[3])}</span><span class="meta">${m[2] === 'c' ? 'contact' : 'heard'} · ${m[1].slice(0, 8)}</span>` +
+        `<button data-blockkey="${m[1]}" title="Only this radio, whatever it calls itself">Block radio</button>` +
+        `<button class="quiet" data-blockname="${esc(m[3])}" title="Anyone using this name (favourites excepted)">Block name</button></li>`;
+    }).join('') + (!q && rows.length >= 9 ? '<li class="meta">Search to find others.</li>' : '')
+      : `<li class="meta">${q ? 'No contact or radio heard with that in its name.' : 'No contacts or radios heard lately.'}</li>`;
+    wireBlocking();
+  } catch (e) {
+    $('blkknown').innerHTML = `<li class="meta">${esc(e.message)}</li>`;
+  }
+}
+
+function wireBlocking() {
+  for (const b of document.querySelectorAll('#blk [data-unblock]')) {
+    b.onclick = async () => {
+      // rule numbers change when one is removed: check it is still the same rule first
+      const now = parseRule(((await radio.cli('get block.list ' + b.dataset.unblock)).split('\n')[1]) || '');
+      if (!now || now.n !== Number(b.dataset.unblock) || `${now.kind} ${now.pat}` !== b.dataset.what) { await loadBlocking(); return; }
+      await blkRun('unblock ' + b.dataset.unblock);
+      await loadBlocking();
+    };
+  }
+  for (const b of document.querySelectorAll('#blk [data-blockname]')) {
+    b.onclick = async () => {
+      const kind = $('blkmention').checked ? 'user' : 'name';
+      const r = await blkRun(`block ${kind} ${blkEsc(b.dataset.blockname)}`);
+      if (/^Error/.test(r)) alert(r.replace(/^Error: /, ''));
+      await loadBlocking();
+    };
+  }
+  for (const b of document.querySelectorAll('#blk [data-blockkey]')) {
+    b.onclick = async () => {
+      const r = await blkRun('block key ' + b.dataset.blockkey);
+      if (/^Error/.test(r)) alert(r.replace(/^Error: /, ''));
+      await loadBlocking();
+    };
+  }
+}
+
+$('blkreload').onclick = () => loadBlocking();
+$('blkfind').onsubmit = (e) => { e.preventDefault(); findKnown(); };
+$('blkadd').onsubmit = async (e) => {
+  e.preventDefault();
+  const pat = $('blkpat').value.trim();
+  if (!pat) return;
+  const r = await blkRun(`block ${$('blkkind').value} ${pat}`);
+  $('blkans').className = 'ans ' + (/^Error/.test(r) ? 'bad' : 'good');
+  $('blkans').textContent = r;
+  if (!/^Error/.test(r)) $('blkpat').value = '';
+  await loadBlocking();
+};
+$('blktry').onsubmit = async (e) => {
+  e.preventDefault();
+  const t = $('blktext').value.trim();
+  if (!t) return;
+  const r = await radio.cli('block test ' + t);
+  const rule = parseRef(r.replace(/^> /, ''));
+  $('blkans').className = 'ans ' + (rule ? 'bad' : r.startsWith('> ') ? 'good' : 'bad');
+  $('blkans').textContent = rule ? `Blocked by rule ${rule.n}: ${KIND_WORDS[rule.kind]} ${rule.pat}` : r.replace(/^> /, '');
 };
 
 // ---------------------------------------------------------------- console
