@@ -1254,6 +1254,10 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       remote admin could send a command stamped zero and run the console-only ones, among them
       <code>get prv.key</code> (the node's private key), <code>erase</code> and <code>get acl</code>. A remote
       command stamped zero is now refused.</li>
+    <li><strong><code>get flash.wear</code> counts its hours correctly.</strong> Each restart added up to
+      49.7 days to the hours counted, so the erases per day and the days left for the worst page read far too
+      good. The counts start again from zero with this build. A rate under 10 a day now shows one decimal
+      instead of rounding to 0.</li>
     <li><strong>A quiet node can still send</strong> (every board, companions too). A node that sent nothing for
       24.8 days then refused to send anything for up to another 24.8 days, and the packets waiting to go filled
       the memory that received packets need. A listen-only companion or a quiet repeater with adverts off could
