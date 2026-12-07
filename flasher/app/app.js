@@ -738,8 +738,61 @@ $('blktry').onsubmit = async (e) => {
   const r = await radio.cli('block test ' + t);
   const rule = parseRef(r.replace(/^> /, ''));
   $('blkans').className = 'ans ' + (rule ? 'bad' : r.startsWith('> ') ? 'good' : 'bad');
-  $('blkans').textContent = rule ? `Blocked by rule ${rule.n}: ${KIND_WORDS[rule.kind]} ${rule.pat}` : r.replace(/^> /, '');
+  let ans = rule ? `Blocked by rule ${rule.n}: ${KIND_WORDS[rule.kind]} ${rule.pat}` : r.replace(/^> /, '');
+  // a pattern typed above but not added yet: the radio doesn't have it, so say what it would do
+  const pat = $('blkpat').value.trim();
+  const kind = $('blkkind').value;
+  if (pat && kind !== 'key' && r.startsWith('> ')) {
+    const would = blkWould(kind, pat, t);
+    ans += ` (by the rules on the radio). Your pattern ${pat} isn't added yet: it ${would ? 'would block' : "wouldn't block"} this` +
+      (would ? ' once you press Add.' : ' either.');
+    if (would && !rule) $('blkans').className = 'ans bad';
+  }
+  $('blkans').textContent = ans;
 };
+
+// The firmware's matcher (src/helpers/BlockList.cpp, block::match), on UTF-8 bytes like the radio:
+// '*' any run, '?' one byte, '\*' '\?' '\\' themselves, ASCII letters in either case, whole text
+function blkMatch(pat, text) {
+  const enc = new TextEncoder();
+  const p = enc.encode(pat), t = enc.encode(text);
+  const low = (c) => (c >= 65 && c <= 90 ? c + 32 : c);
+  let pi = 0, ti = 0, sp = -1, st = 0;
+  while (ti < t.length) {
+    if (pi < p.length) {
+      let c = p[pi];
+      if (c === 42) { sp = ++pi; st = ti; continue; }
+      if (c === 63) { pi++; ti++; continue; }
+      let step = 1;
+      if (c === 92 && pi + 1 < p.length) { c = p[pi + 1]; step = 2; }
+      if (low(c) === low(t[ti])) { pi += step; ti++; continue; }
+    }
+    if (sp < 0) return false;
+    pi = sp;
+    ti = ++st;
+  }
+  while (pi < p.length && p[pi] === 42) pi++;
+  return pi === p.length;
+}
+
+// What 'block test' would answer for one rule of this kind (List::replyTest)
+function blkWould(kind, pat, text) {
+  let ne = -1;
+  for (let i = 1; i + 1 < text.length; i++) if (text[i] === ':' && text[i + 1] === ' ') { ne = i; break; }
+  if (ne < 0) return blkMatch(pat, text);   // just a name, or a text with no name
+  const name = text.slice(0, ne), rest = text.slice(ne + 2);
+  if (kind === 'msg') return blkMatch(pat, rest);
+  if (blkMatch(pat, name)) return true;
+  if (kind === 'user') {
+    for (let i = 0; i + 2 < rest.length; i++) {
+      if (rest[i] !== '@' || rest[i + 1] !== '[') continue;
+      const e = rest.indexOf(']', i + 2);
+      if (e < 0) break;
+      if (blkMatch(pat, rest.slice(i + 2, e))) return true;
+    }
+  }
+  return false;
+}
 
 // ---------------------------------------------------------------- console
 const hist = [];
