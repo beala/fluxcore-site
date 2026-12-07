@@ -2,7 +2,7 @@
   "flasher_repo": "https://github.com/meshcore-dev/flasher.meshcore.io",
   "flasher_commit": "45a5257bf792b11a83f4c51c18d4f312addfb677",
   "firmware_repo": "beala/MeshCore",
-  "release_tag_prefix": "beala-",
+  "release_tags": "^(v[0-9]+[.][0-9]+[.][0-9]+-flux[.][0-9]+|beala-[0-9a-f]+)$",
   "keep_releases": 5,
   "title": "fluxcore flasher",
   "site_host": "fluxcore.party",

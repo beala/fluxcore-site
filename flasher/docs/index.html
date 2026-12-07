@@ -1340,7 +1340,9 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
     fork's own main line: upstream MeshCore's <code>dev</code> branch, merged in by hand from time to time, plus
     everything on this page. Whenever <code>beala/main</code> changes, a GitHub workflow in
     <a href="https://github.com/beala/MeshCore">beala/MeshCore</a> builds all boards in parallel and publishes a
-    <a href="https://github.com/beala/MeshCore/releases">release</a> tagged <code>beala-&lt;commit&gt;</code>. A build
+    <a href="https://github.com/beala/MeshCore/releases">release</a>. Versions read like <code>v1.18.0-flux.124</code>:
+    the upstream MeshCore release the build is on, then how many fluxcore changes have gone in since that release was
+    merged (the count starts again at the next one). A build
     with any compiler warning fails, and the tests and fuzzers run before a change goes in. This site checks for new
     releases every 15 minutes and republishes.</p>
   <p>The release notes list what changed since the previous release, with a link to the full diff against upstream.</p>

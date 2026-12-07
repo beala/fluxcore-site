@@ -201,10 +201,13 @@ def latest_build_html(release):
 
 
 def release_label(release):
-    """'2026-11-02 14:05 UTC (fd14442)': date and time, so builds from the same day can be told apart."""
+    """'v1.18.0-flux.124 (2026-12-07 14:05 UTC)': the version, and when it was built. Releases from
+    before versions were tagged beala-<sha>: '2026-11-02 14:05 UTC (fd14442)'."""
     when = (release.get("published_at") or release["created_at"]).replace("T", " ")[:16]
-    sha = release["tag_name"].split("-", 1)[-1]
-    return f"{when} UTC ({sha})"
+    tag = release["tag_name"]
+    if tag.startswith("beala-"):
+        return f"{when} UTC ({tag.split('-', 1)[-1]})"
+    return f"{tag} ({when} UTC)"
 
 
 def release_source_key(firmware):
@@ -293,13 +296,13 @@ def main(flasher_dir, out_dir, preview=False):
     # 4. Our releases, newest first
     api = f"https://api.github.com/repos/{settings['firmware_repo']}/releases?per_page=100"
     releases = [r for r in json.loads(fetch(api, "application/vnd.github+json"))
-                if not r["draft"] and r["tag_name"].startswith(settings["release_tag_prefix"])]
+                if not r["draft"] and re.match(settings["release_tags"], r["tag_name"])]
     # GitHub's order isn't reliably by date, and the flasher shows them in the order given
     # (first one selected), so sort by when each was published, newest first.
     releases.sort(key=lambda r: r.get("published_at") or r["created_at"], reverse=True)
     releases = releases[: settings["keep_releases"]]
     if not releases:
-        sys.exit(f"No releases tagged {settings['release_tag_prefix']}* in {settings['firmware_repo']}")
+        sys.exit(f"No releases tagged {settings['release_tags']} in {settings['firmware_repo']}")
 
     # Only firmware the newest release has: a role or board we no longer build drops out of the flasher
     # (the official catalog offers every role for its devices; we build a few)

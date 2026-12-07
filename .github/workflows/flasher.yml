@@ -1,8 +1,8 @@
 name: Flasher
 
 # Publishes fluxcore.party to Cloudflare: the landing page (landing/), the docs (flasher/docs) and the
-# fluxcore flasher at /flash/ (the MeshCore web flasher, restyled), serving firmware from the beala-*
-# releases of beala/MeshCore. Settings (devices, how many releases, flasher version) are in
+# fluxcore flasher at /flash/ (the MeshCore web flasher, restyled), serving firmware from the fluxcore
+# releases of beala/MeshCore (tagged like v1.18.0-flux.124; older ones beala-<sha>). Settings (devices, how many releases, flasher version) are in
 # flasher/settings.json; the Cloudflare Worker is set up in wrangler.jsonc.
 # Needs repo secrets CLOUDFLARE_API_TOKEN (Workers edit permission) and CLOUDFLARE_ACCOUNT_ID.
 # The old blog files at the top of this repo are not part of the site.
@@ -35,10 +35,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           REPO=$(jq -r .firmware_repo flasher/settings.json)
-          PREFIX=$(jq -r .release_tag_prefix flasher/settings.json)
+          TAGS=$(jq -r .release_tags flasher/settings.json)
           # curl --retry only retries timeouts and HTTP 408, 429, 500, 502, 503, 504
           LATEST=$(curl -fsS --retry 3 --retry-delay 10 --retry-max-time 120 -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$REPO/releases?per_page=30" \
-            | jq -r --arg p "$PREFIX" '[.[] | select(.draft | not) | select(.tag_name | startswith($p))] | sort_by(.published_at) | last | .tag_name')
+            | jq -r --arg p "$TAGS" '[.[] | select(.draft | not) | select(.tag_name | test($p))] | sort_by(.published_at) | last | .tag_name')
           # firmware URLs on the site look like /flash/fw/<tag>/<file>
           SERVED=$(curl -fsS --retry 3 --retry-delay 10 --retry-max-time 120 "https://$(jq -r .site_host flasher/settings.json)/flash/releases" | jq -r '.[0].files[0].url' | cut -d/ -f4 || true)
           echo "latest release: $LATEST, site serves: ${SERVED:-nothing}"
