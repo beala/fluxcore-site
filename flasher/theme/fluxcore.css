@@ -99,7 +99,7 @@ body.fluxcore:has([v-cloak]):after { border-color: var(--acid); }
 .fc-corner a.fc-primary { color: #3dff6e; border-color: #3dff6e; }
 .fc-corner a:hover { background: #3dff6e; color: #031003; }
 
-/* Pairing popup (build.py PAIRING_POPUP): over everything until "Got it" */
+/* Popups (build.py POPUPS): over everything, one at a time, until dismissed */
 .fc-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center;
   padding: 16px; background: rgb(0 0 0 / .8); font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
 .fc-modal[hidden] { display: none; }
@@ -113,6 +113,10 @@ body.fluxcore:has([v-cloak]):after { border-color: var(--acid); }
 .fc-modal-actions a.fc-primary { background: #3dff6e; color: #031003; border-color: #3dff6e; }
 .fc-modal-actions a:hover, .fc-modal-actions button:hover { background: #3dff6e; color: #031003; }
 .fc-modal-actions :focus-visible { outline: 2px solid #e0ffda; outline-offset: 2px; }
+.fc-modal-warn .fc-modal-box { border-color: #ff4d3d; box-shadow: 0 0 40px rgb(255 77 61 / .3); }
+.fc-modal-warn .fc-modal-box h2 { color: #ff4d3d; }
+.fc-modal-warn .fc-modal-actions button { background: #ff4d3d; color: #120302; border-color: #ff4d3d; }
+.fc-modal-warn .fc-modal-actions button:hover { background: #ff8070; border-color: #ff8070; }
 
 /* Tint the vendor logos and LoRa badges phosphor green */
 body.fluxcore #app .list img { filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(4) brightness(1.1); }

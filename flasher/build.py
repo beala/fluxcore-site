@@ -71,30 +71,58 @@ def fetch(url, accept=None):
 CORNER_LINKS = ('<div class="fc-corner"><a href="/">fluxcore.party</a>'
                 '<a class="fc-primary" href="/docs/">Docs &amp; what\'s different</a></div>')
 
-# Pairing changed (nRF52 boards need 5 taps on the button first): a popup over the flasher until it's
-# dismissed. Remembered per browser under PAIRING_POPUP_KEY; change the key to show it to everyone again
-PAIRING_POPUP_KEY = "fc-pairing-popup-1"
-PAIRING_POPUP = f"""<div class="fc-modal" id="fc-pairing" role="dialog" aria-modal="true" aria-labelledby="fc-pairing-title" hidden>
-<div class="fc-modal-box">
-<h2 id="fc-pairing-title">To pair, you must tap the button 5 times</h2>
-<p>New in this firmware: a phone can only pair with the radio in the 60 seconds after you tap its button
+# Popups over the flasher, shown one at a time in this order, each until it's dismissed. Each is remembered
+# per browser under its key; change a key to show that one to everyone again.
+POPUPS = [
+    # littlefs 2 (MeshCore beala/main, Dec 2026): the first boot moves everything over, but there's no way back
+    ("fc-fs2", "fc-fs2-popup-1", "fc-modal-warn", "STOP! Back up your config",
+     """<p>This build upgrades the file system on your radio. On its first start it moves your key, settings,
+channels and contacts over by itself, but back up your config from the MeshCore app before you flash.</p>""",
+     "",
+     "I've backed up"),
+    # Pairing changed (nRF52 boards need 5 taps on the button first)
+    ("fc-pairing", "fc-pairing-popup-1", "", "To pair, you must tap the button 5 times",
+     """<p>New in this firmware: a phone can only pair with the radio in the 60 seconds after you tap its button
 5 times quickly. Then connect from the MeshCore app and enter the PIN.</p>
 <p>Phones that are already paired keep connecting as before. AB Labs XIAO (no button): pair within 60 seconds of
-turning it on.</p>
-<div class="fc-modal-actions"><a class="fc-primary" href="/docs/#pairing">How to pair</a>
-<button type="button" id="fc-pairing-ok">Got it</button></div>
-</div></div>
-<script>(function () {{
-  var m = document.getElementById('fc-pairing'), k = '{PAIRING_POPUP_KEY}', seen = false;
-  try {{ seen = localStorage.getItem(k) === '1'; }} catch (e) {{}}
-  if (seen) return;
-  m.hidden = false;
-  var ok = document.getElementById('fc-pairing-ok');
-  function close() {{ m.hidden = true; try {{ localStorage.setItem(k, '1'); }} catch (e) {{}} }}
-  ok.addEventListener('click', close);
-  document.addEventListener('keydown', function (e) {{ if (e.key === 'Escape' && !m.hidden) close(); }});
-  ok.focus();
-}})();</script>"""
+turning it on.</p>""",
+     '<a class="fc-primary" href="/docs/#pairing">How to pair</a>',
+     "Got it"),
+]
+
+
+def popups_html():
+    out = []
+    for pid, key, cls, title, body, links, ok in POPUPS:
+        out.append(f"""<div class="fc-modal {cls}" id="{pid}" data-key="{key}" role="dialog" aria-modal="true" aria-labelledby="{pid}-title" hidden>
+<div class="fc-modal-box">
+<h2 id="{pid}-title">{title}</h2>
+{body}
+<div class="fc-modal-actions">{links}
+<button type="button" class="fc-modal-ok">{ok}</button></div>
+</div></div>""")
+    out.append("""<script>(function () {
+  var q = Array.prototype.slice.call(document.querySelectorAll('.fc-modal[data-key]')), cur = null;
+  function seen(m) { try { return localStorage.getItem(m.dataset.key) === '1'; } catch (e) { return false; } }
+  function next() {
+    cur = null;
+    while (q.length) { var m = q.shift(); if (!seen(m)) { cur = m; break; } }
+    if (!cur) return;
+    cur.hidden = false;
+    cur.querySelector('.fc-modal-ok').focus();
+  }
+  function close() {
+    if (!cur) return;
+    cur.hidden = true;
+    try { localStorage.setItem(cur.dataset.key, '1'); } catch (e) {}
+    next();
+  }
+  q.forEach(function (m) { m.querySelector('.fc-modal-ok').addEventListener('click', close); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  next();
+})();</script>""")
+    return "\n".join(out)
+
 
 # fluxcore logo, in place of the MeshCore logo image in the flasher's header
 LOGO_OLD = '<img :src="`/flash/img/${logoFile}`" v-if="!isIframe"> <span>flasher</span>'
@@ -113,7 +141,7 @@ def theme(page):
         if old not in page:
             print(f"WARNING: flasher page changed, theme step skipped: {old}")
         page = page.replace(old, new, 1)
-    return page.replace("</body>", CORNER_LINKS + PAIRING_POPUP + "</body>", 1)
+    return page.replace("</body>", CORNER_LINKS + popups_html() + "</body>", 1)
 
 
 # The flasher's own words for the firmware it flashes: fluxcore here (links to MeshCore's tools and PRs stay)
