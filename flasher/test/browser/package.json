@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Runs the built flasher page in Electron (Chrome's Web Serial) against a real radio: SERIAL=<usb serial> STEP=backup|restore DL=<dir> npx electron --no-sandbox main.js. Serve _site on :8790 first; put the firmware at _site/flash/test/fw.zip and, for restore, the backup at _site/flash/test/backup.json.",
+  "devDependencies": { "electron": "^45.6.2" }
+}
