@@ -115,17 +115,17 @@
     radio first wipes all of them</strong>: it comes back as a new radio that your contacts have to add again, unless
     you saved the key in the app beforehand. Erase only when you mean to.</p>
   <h3 id="backup">Back up and restore<a class="anchor" href="#backup" aria-label="Copy link to this section">#</a></h3>
-  <p>When you press Flash on an nRF52 board, the flasher offers <strong>Back up, then flash</strong>. It puts a small
-    backup tool on the radio for about a minute, copies everything the radio keeps to a file in your downloads (its
-    key, settings, channels, contacts and Bluetooth pairings), checks the copy against the radio, and then flashes as
-    usual. It works whatever firmware the radio was running, mainline included.</p>
-  <p>To put a backup back, choose <strong>Restore a backup</strong> at the top of the flasher, pick the file, put the
-    radio in update mode and choose its port. When it's done, flash firmware as usual.</p>
-  <p>The backup holds the radio's data, not its firmware. If the radio ran something other than fluxcore, such as
-    Meshtastic, restore the backup, then flash that firmware with its own flasher: only it can read its settings. The
-    flasher tells you when a backup doesn't look like it came from fluxcore. Upstream MeshCore data works with either
-    MeshCore or fluxcore.</p>
-  <p><strong>Keep the file private:</strong> it holds the radio's private key, so anyone with it can act as your radio.</p>
+  <p>When you press Flash on an nRF52 board, the flasher offers <strong>Back up, then flash</strong>. It saves the
+    radio's data to a file in your downloads: its private key, settings, channels, contacts and Bluetooth pairings.
+    It works whatever firmware the radio runs, including upstream MeshCore and Meshtastic. It takes about a minute,
+    during which a small backup tool temporarily replaces the radio's firmware.</p>
+  <p>To put a backup back, click <strong>Restore a backup</strong> next to the Docs link, choose the file, press
+    <strong>Enter DFU mode</strong> and choose the radio's port. Then flash firmware as usual.</p>
+  <p>The backup holds data, not firmware. If the radio ran Meshtastic or other firmware, restore the backup, then
+    install that firmware with its own flasher: fluxcore can't read its settings. The flasher warns you when a backup
+    doesn't seem to be from fluxcore. Backups from upstream MeshCore work with fluxcore.</p>
+  <p><strong>Keep the file private.</strong> It contains the radio's private key: anyone who has it can pretend to be
+    your radio.</p>
 
   <h2 id="pairing">Pairing over Bluetooth<a class="anchor" href="#pairing" aria-label="Copy link to this section">#</a></h2>
   <div class="card"><p><strong>To pair a phone, tap the radio's button 5 times quickly first.</strong> On the

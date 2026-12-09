@@ -97,7 +97,8 @@ async function waitForPort(like, what, notPort, sameProduct) {
     if (ports.length > 1) break;   // more than one radio like it: ask which
     await sleep(500);
   }
-  const go = await show('Pick the radio again', `<p>The radio restarted as ${what}. Choose it in the next window.</p>`,
+  const go = await show('Choose the radio again', `<p>The radio restarted, so the browser needs you to choose it again
+(${what}). It may show under a new name.</p>`,
     [['Choose the port', true, true], ['Cancel', false]]);
   if (!go) throw new Error('cancelled');
   const p = await serialAPI.requestPort({ filters: [{ usbVendorId: like.usbVendorId }] });
@@ -115,7 +116,7 @@ async function dfuMaint(port, device) {
   progress(0);
   log('Waiting for the backup tool to start');
   await sleep(2500);
-  const p = await waitForPort(port.getInfo(), 'the backup tool', null, false);
+  const p = await waitForPort(port.getInfo(), 'it now runs the backup tool', null, false);
   for (let i = 0; i < 10; i++) { if (await probeMaint(p)) return p; await sleep(500); }
   throw new Error('the backup tool didn\'t answer');
 }
@@ -128,7 +129,7 @@ async function toBootloader(m, maintPort, bootInfo, sameProduct) {
   await m.toBootloader();
   await m.close();
   await sleep(2500);
-  return waitForPort(bootInfo, 'its update mode', maintPort, sameProduct);
+  return waitForPort(bootInfo, 'it\'s now in update mode', maintPort, sameProduct);
 }
 
 function download(b) {
@@ -152,9 +153,9 @@ async function beforeFlash(port, device) {
 
   if (!already) {
     const choice = await show('Back up first?',
-      `<p>Before flashing, the flasher can copy everything on this radio to a file: its key, settings, channels,
+      `<p>The flasher can save this radio's data to a file before flashing: its private key, settings, channels,
 contacts and Bluetooth pairings. If anything goes wrong, <b>Restore a backup</b> puts it all back.</p>
-<p>It takes about a minute. A small backup tool runs on the radio in place of its firmware while it copies.</p>`,
+<p>This takes about a minute. While it runs, a small backup tool temporarily replaces the radio's firmware.</p>`,
       [['Back up, then flash', 'backup', true], ['Flash without a backup', 'skip'], ['Cancel', 'cancel']]);
     if (choice === 'cancel') { hide(); throw new Error('Cancelled before anything was written.'); }
     if (choice === 'skip') { hide(); return port; }
@@ -172,16 +173,17 @@ contacts and Bluetooth pairings. If anything goes wrong, <b>Restore a backup</b>
     const bootPort = await toBootloader(m, maintPort, bootInfo, !already);
     m = null;
     await show('Backup saved', `<p>Saved <b>${name}</b> to your downloads.</p>
-<p><b>Keep it safe and private:</b> it holds the radio's private key. Anyone with the file can act as this radio.</p>
-<p>The radio is back in its update mode. Flashing continues.</p>`, [['Continue', true, true]]);
+<p><b>Keep this file private.</b> It contains the radio's private key: anyone who has it can pretend to be this
+radio.</p>
+<p>Next, the flasher installs the new firmware.</p>`, [['Continue', true, true]]);
     hide();
     return bootPort;
   } catch (e) {
     if (m) await m.close();
     log('Failed: ' + e.message);
     await show('Backup failed', `<p>${escapeHtml(e.message)}</p>
-<p>Nothing on the radio was changed by the backup. If the backup tool is running on it, flashing firmware replaces it.
-Try again, or flash without a backup.</p>`, [['OK', true, true]]);
+<p>The radio's data wasn't changed. Try again, or flash without a backup. If the backup tool is still on the
+radio, flashing replaces it.</p>`, [['OK', true, true]]);
     hide();
     throw new Error('Backup failed: ' + e.message);
   }
@@ -202,10 +204,10 @@ async function restore(given) {
   try { b = JSON.parse(await file.text()); await core.checkBackup(b, null); }
   catch (e) { await show('Can\'t use this file', `<p>${escapeHtml(e.message)}</p>`, [['OK', true, true]]); hide(); return; }
 
-  const go = await show('Restore a backup', `<p>Backup of <b>${escapeHtml(b.board)}</b> from ${escapeHtml(b.created.slice(0, 16).replace('T', ' '))} UTC.</p>
-<p>This writes the backup's key, settings, channels, contacts and pairings back to the radio. Afterwards, flash firmware as usual:
-the radio runs the backup tool until you do.</p>
-<p>First put the radio in update mode (<b>Enter DFU mode</b> on this page), then choose its port.</p>`,
+  const go = await show('Restore a backup', `<p>Backup of a <b>${escapeHtml(b.board)}</b>, made ${escapeHtml(b.created.slice(0, 16).replace('T', ' '))} UTC.</p>
+<p>This writes the backup's data to the radio: its key, settings, channels, contacts and pairings. Then you flash
+firmware as usual.</p>
+<p>First press <b>Enter DFU mode</b> on this page, then choose the radio's port.</p>`,
     [['Choose the port', true, true], ['Cancel', false]]);
   if (!go) { hide(); return; }
   let port;
@@ -234,12 +236,12 @@ the radio runs the backup tool until you do.</p>
     await m.close();
     m = null;
     restoredJust = true;
-    const other = core.madeByFluxcore(b) ? '' : `<p><b>This backup doesn't look like it came from fluxcore.</b> If the
-radio ran other firmware, such as Meshtastic, flash that firmware with its own flasher now: only it can read its
-settings. A backup from upstream MeshCore works with either MeshCore or fluxcore.</p>`;
-    await show('Restored', `<p>The backup is back on the radio, checked against the file.</p>${other}
-<p>The radio is now in its update mode. Pick the firmware and press <b>Flash</b>, then choose the radio's port
-(it may show under a new name). Until you flash, the radio has no firmware to run.</p>`, [['OK', true, true]]);
+    const other = core.madeByFluxcore(b) ? '' : `<p><b>This backup doesn't seem to be from fluxcore.</b> If the radio
+ran Meshtastic or other firmware, install that firmware with its own flasher: fluxcore can't read its settings.
+Backups from upstream MeshCore work with fluxcore.</p>`;
+    await show('Restored', `<p>The backup was written to the radio and checked.</p>${other}
+<p>The radio has no firmware right now. Pick a firmware, press <b>Flash</b> and choose the radio's port. It may
+show under a new name.</p>`, [['OK', true, true]]);
     hide();
   } catch (e) {
     if (m) await m.close();

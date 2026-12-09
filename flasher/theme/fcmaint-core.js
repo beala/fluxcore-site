@@ -165,7 +165,7 @@ export async function checkBackup(b, info) {
   if (!b || b.format !== FORMAT) throw new Error('this isn\'t a fluxcore flash backup');
   if (b.format_version > FORMAT_VERSION) throw new Error('this backup was made by a newer flasher: reload the page');
   const warnings = [];
-  if (info && b.chip_id !== info.id) warnings.push(`this backup was made on a different radio (${b.board}, chip ${b.chip_id}): restoring it makes this radio a copy of that one`);
+  if (info && b.chip_id !== info.id) warnings.push(`This backup is from a different radio (${b.board}, chip ${b.chip_id}). Restoring it makes this radio a copy of that one, with the same key.`);
   for (const r of b.regions) {
     if (await sha256hex(regionData(r)) !== r.sha256) throw new Error(`the backup file is damaged (${r.name})`);
     if (info && !info.regions.some((x) => x.s === r.s && x.addr === r.addr && x.len === r.len)) {
