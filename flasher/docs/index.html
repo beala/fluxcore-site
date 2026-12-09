@@ -121,11 +121,10 @@
     usual. It works whatever firmware the radio was running, mainline included.</p>
   <p>To put a backup back, choose <strong>Restore a backup</strong> at the top of the flasher, pick the file, put the
     radio in update mode and choose its port. When it's done, flash firmware as usual.</p>
-  <p>The backup holds the radio's data, not its firmware: after a restore you flash whichever firmware you want. To keep
-    the firmware too, for example to go back to Meshtastic or a custom build exactly as it was, tick <strong>Also save
-    the firmware</strong>. The flasher then asks you to double-tap the radio's reset button so its USB drive shows up,
-    and to choose the file <code>CURRENT.UF2</code> on it. (On Linux, open the drive in your file manager first so it's
-    mounted.) A restore from such a backup offers <strong>Put it back</strong>.</p>
+  <p>The backup holds the radio's data, not its firmware. If the radio ran something other than fluxcore, such as
+    Meshtastic, restore the backup, then flash that firmware with its own flasher: only it can read its settings. The
+    flasher tells you when a backup doesn't look like it came from fluxcore. Upstream MeshCore data works with either
+    MeshCore or fluxcore.</p>
   <p><strong>Keep the file private:</strong> it holds the radio's private key, so anyone with it can act as your radio.</p>
 
   <h2 id="pairing">Pairing over Bluetooth<a class="anchor" href="#pairing" aria-label="Copy link to this section">#</a></h2>

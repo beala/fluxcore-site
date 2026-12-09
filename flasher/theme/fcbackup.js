@@ -5,16 +5,13 @@
 // port back, and the flasher writes the new firmware as usual. Restore writes a backup's data back the
 // same way, then the user flashes firmware.
 import { Dfu } from '../lib/dfu.js';
-import * as zip from '../lib/zip.min.js';
 import { serialAPI } from './serial.js';
 import * as core from './fcmaint-core.js';
 
 const BASE = '/flash';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let maintIndex = null;
-let restoredJust = false;
-let fwImage = null;          // the optional firmware copy (CURRENT.UF2's bytes), read before the tool goes on
-const MAINT_ROOM = 0x20000;  // the backup tool is ~66 KB; past this the old firmware is untouched   // a restore left the maint tool running: the next flash skips the backup
+let restoredJust = false;   // a restore left the maint tool running: the next flash skips the backup
 
 async function maintZipUrl(device) {
   if (!maintIndex) maintIndex = await fetch(`${BASE}/maint/index.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {}).catch(() => ({}));
@@ -134,47 +131,6 @@ async function toBootloader(m, maintPort, bootInfo, sameProduct) {
   return waitForPort(bootInfo, 'its update mode', maintPort, sameProduct);
 }
 
-function pickFile(accept) {
-  return new Promise((resolve) => {
-    const i = document.createElement('input');
-    i.type = 'file'; i.accept = accept;
-    i.addEventListener('change', () => resolve(i.files[0] || null));
-    i.addEventListener('cancel', () => resolve(null));
-    i.click();
-  });
-}
-
-// The optional firmware copy: CURRENT.UF2 off the update mode's drive, read before the tool goes on
-async function askFirmware() {
-  for (;;) {
-    const go = await show('Choose CURRENT.UF2',
-      `<p>The firmware is a file on the radio's USB drive. <b>Double-tap the radio's reset button</b> (on boards
-without one, use the board's own way into its drive) so the drive shows up, then choose the file <b>CURRENT.UF2</b>
-on it: it's the firmware the radio is running.</p>
-<p>On Linux, open the drive in your file manager first so it gets mounted; in the file window it's under
-<code>/run/media/&lt;you&gt;/</code> or <code>/media/&lt;you&gt;/</code>.</p>`,
-      [['Choose CURRENT.UF2', true, true], ['Back up without the firmware', false]]);
-    if (!go) return null;
-    const f = await pickFile('.uf2,.UF2');
-    if (!f) continue;
-    try { const u8 = new Uint8Array(await f.arrayBuffer()); core.uf2Image(u8, 0x26000); return u8; }   // checked now, cut later
-    catch (e) { await show('Can\'t use that file', `<p>${escapeHtml(e.message)}</p>`, [['Try again', true, true]]); }
-  }
-}
-
-// The saved firmware as an update package, sent through the update mode like any other
-async function flashSavedFirmware(port, fw) {
-  const bin = core.regionData(fw);
-  const w = new zip.ZipWriter(new zip.BlobWriter('application/zip'));
-  await w.add('manifest.json', new zip.TextReader(core.dfuManifest()));
-  await w.add('firmware.bin', new zip.Uint8ArrayReader(bin));
-  await w.add('firmware.dat', new zip.Uint8ArrayReader(core.initPacket(bin)));
-  const pkg = await w.close();
-  log(`Writing the saved firmware (${fw.len / 1024} KB)`);
-  await new Dfu(port).dfuUpdate(pkg, (pct) => progress(pct / 100));
-  progress(0);
-}
-
 function download(b) {
   const name = `fluxcore-backup-${b.board.replace(/[^A-Za-z0-9]+/g, '_')}-${b.chip_id}-${b.created.slice(0, 19).replace(/[:T]/g, '-')}.json`;
   const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }));
@@ -198,19 +154,10 @@ async function beforeFlash(port, device) {
     const choice = await show('Back up first?',
       `<p>Before flashing, the flasher can copy everything on this radio to a file: its key, settings, channels,
 contacts and Bluetooth pairings. If anything goes wrong, <b>Restore a backup</b> puts it all back.</p>
-<p>It takes about a minute. A small backup tool runs on the radio in place of its firmware while it copies.</p>
-<label class="fc-check"><input type="checkbox" id="fc-backup-fw"> Also save the firmware it's running, so a restore
-can put back exactly what it had (Meshtastic, a custom build). It needs the radio's USB drive: you'll double-tap its
-reset button and pick a file from the drive.</label>`,
+<p>It takes about a minute. A small backup tool runs on the radio in place of its firmware while it copies.</p>`,
       [['Back up, then flash', 'backup', true], ['Flash without a backup', 'skip'], ['Cancel', 'cancel']]);
-    const wantFw = $('#fc-backup-fw')?.checked;
     if (choice === 'cancel') { hide(); throw new Error('Cancelled before anything was written.'); }
     if (choice === 'skip') { hide(); return port; }
-    if (wantFw) {
-      fwImage = await askFirmware();
-      // the double-tap restarted the update mode: its port is a new one
-      if (fwImage) { busy('Backing up', '<p>Keep the radio plugged in.</p>'); port = await waitForPort(bootInfo, 'its update mode', null, true); }
-    }
   }
 
   busy('Backing up', '<p>Keep the radio plugged in.</p>');
@@ -220,20 +167,11 @@ reset button and pick a file from the drive.</label>`,
     m = await openMaint(maintPort);
     const b = await core.backup(m, log, (done, total) => progress(done / total));
     progress(0);
-    if (fwImage) {
-      // the rest of the old firmware is still past the tool: it has to match the file
-      const { addr, img } = core.uf2Image(fwImage, b.app_start);
-      const rec = await core.firmwareRecord(img, addr);
-      const ok = await core.checkFirmwareOnChip(m, rec, b.app_start + MAINT_ROOM);
-      if (ok === 'differs') log('The firmware file isn\'t this radio\'s: left it out of the backup');
-      else { b.firmware = rec; log(`Firmware saved (${rec.len / 1024} KB)${ok ? ', checked against the radio' : ''}`); }
-      fwImage = null;
-    }
     const name = download(b);
     log(`Saved ${name}`);
     const bootPort = await toBootloader(m, maintPort, bootInfo, !already);
     m = null;
-    await show('Backup saved', `<p>Saved <b>${name}</b> to your downloads${b.firmware ? ', with the firmware' : ''}.</p>
+    await show('Backup saved', `<p>Saved <b>${name}</b> to your downloads.</p>
 <p><b>Keep it safe and private:</b> it holds the radio's private key. Anyone with the file can act as this radio.</p>
 <p>The radio is back in its update mode. Flashing continues.</p>`, [['Continue', true, true]]);
     hide();
@@ -295,22 +233,11 @@ the radio runs the backup tool until you do.</p>
     await m.toBootloader();
     await m.close();
     m = null;
-    if (b.firmware) {
-      await sleep(2500);
-      const put = await show('Put the firmware back?', `<p>The data is back. This backup also holds the firmware the radio had
-(${b.firmware.len / 1024} KB). Put it back now, or flash another firmware yourself.</p>`,
-        [['Put it back', true, true], ['I\'ll flash something else', false]]);
-      if (put) {
-        const bp = await serialAPI.requestPort({ filters: [{ usbVendorId: port.getInfo().usbVendorId }] });
-        busy('Restoring', '<p>Keep the radio plugged in.</p>');
-        await flashSavedFirmware(bp, b.firmware);
-        await show('Restored', '<p>The data and the firmware are back. The radio is starting up.</p>', [['OK', true, true]]);
-        hide();
-        return;
-      }
-    }
     restoredJust = true;
-    await show('Restored', `<p>The backup is back on the radio, checked against the file.</p>
+    const other = core.madeByFluxcore(b) ? '' : `<p><b>This backup doesn't look like it came from fluxcore.</b> If the
+radio ran other firmware, such as Meshtastic, flash that firmware with its own flasher now: only it can read its
+settings. A backup from upstream MeshCore works with either MeshCore or fluxcore.</p>`;
+    await show('Restored', `<p>The backup is back on the radio, checked against the file.</p>${other}
 <p>The radio is now in its update mode. Pick the firmware and press <b>Flash</b>, then choose the radio's port
 (it may show under a new name). Until you flash, the radio has no firmware to run.</p>`, [['OK', true, true]]);
     hide();

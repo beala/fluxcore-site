@@ -143,6 +143,23 @@ export function regionData(r) {
   return out;
 }
 
+// Was the backup made under fluxcore? Only fluxcore writes littlefs 2 ("littlefs" at byte 8 of a
+// superblock, version 2.x at byte 20) or the key backup page (its header ends a sector, magic "KVLT").
+// Upstream MeshCore and Meshtastic keep littlefs 1, whose superblock has the name at byte 40.
+export function madeByFluxcore(b) {
+  for (const r of b.regions || []) {
+    for (const s of Object.values(r.sectors || {})) {
+      const d = unb64(s);
+      if (d.length !== SECTOR) continue;
+      const name = String.fromCharCode(...d.subarray(8, 16));
+      const ver = d[20] | (d[21] << 8) | (d[22] << 16) | (d[23] << 24);
+      if (name === 'littlefs' && (ver >>> 16) === 2) return true;
+      if (String.fromCharCode(...d.subarray(SECTOR - 16, SECTOR - 12)) === 'KVLT') return true;
+    }
+  }
+  return false;
+}
+
 // Checks a backup file before anything is written.
 export async function checkBackup(b, info) {
   if (!b || b.format !== FORMAT) throw new Error('this isn\'t a fluxcore flash backup');
@@ -155,7 +172,6 @@ export async function checkBackup(b, info) {
       throw new Error(`this radio has no ${r.name} area like the backup's: is it the same kind of board?`);
     }
   }
-  if (b.firmware && await sha256hex(regionData(b.firmware)) !== b.firmware.sha256) throw new Error('the backup file is damaged (firmware)');
   return warnings;
 }
 
@@ -181,85 +197,3 @@ export async function restore(m, b, log = () => {}, progress = () => {}) {
   }
   return warnings;
 }
-
-// ---------------------------------------------------------------- the firmware, optionally
-// The update mode's USB drive shows the firmware as CURRENT.UF2 (Adafruit bootloader, ghostfat.c).
-// The maint tool can't read it itself: going on, it erases the start of the firmware.
-
-// CURRENT.UF2 covers the whole flash from 0x1000 (SoftDevice included) with the board's own family id
-// (e.g. 0x28860045 on a XIAO), so the firmware is cut out of it at the app start the tool reports.
-const UF2_MAGIC = [0x0A324655, 0x9E5D5157], UF2_END = 0x0AB16F30, UF2_NOT_MAIN = 0x1;
-export const APP_END = 0xD0000;   // the data area starts here on every layout the tool knows
-
-// The firmware in a CURRENT.UF2, from appStart up to its last written 4 KB sector
-export function uf2Image(u8, appStart) {
-  if (!u8.length || u8.length % 512) throw new Error('that isn\'t a UF2 file');
-  const parts = [];
-  for (let o = 0; o < u8.length; o += 512) {
-    const v = new DataView(u8.buffer, u8.byteOffset + o, 512);
-    if (v.getUint32(0, true) !== UF2_MAGIC[0] || v.getUint32(4, true) !== UF2_MAGIC[1] || v.getUint32(508, true) !== UF2_END) {
-      throw new Error('that isn\'t a UF2 file');
-    }
-    const flags = v.getUint32(8, true), addr = v.getUint32(12, true), size = v.getUint32(16, true);
-    if (flags & UF2_NOT_MAIN) continue;
-    if (size > 476) throw new Error('that UF2 file is damaged');
-    parts.push([addr, u8.subarray(o + 32, o + 32 + size)]);
-  }
-  let end = appStart;
-  for (const [a, d] of parts) if (a >= appStart && a < APP_END) end = Math.max(end, Math.min(a + d.length, APP_END));
-  if (end === appStart) throw new Error('that file has no firmware in it (is it CURRENT.UF2 from this radio\'s drive?)');
-  const img = new Uint8Array(end - appStart).fill(0xff);
-  for (const [a, d] of parts) {
-    if (a < appStart || a >= APP_END) continue;
-    img.set(d.subarray(0, Math.min(d.length, APP_END - a)), a - appStart);
-  }
-  let last = img.length;
-  while (last > 0 && img[last - 1] === 0xff) last--;
-  const len = Math.ceil(last / SECTOR) * SECTOR;
-  const out = new Uint8Array(len).fill(0xff);
-  out.set(img.subarray(0, Math.min(len, img.length)));
-  return { addr: appStart, img: out };
-}
-
-// Stored like a region (sparse sectors), outside b.regions so restore() never writes it with the tool
-export async function firmwareRecord(img, addr) {
-  const sectors = {};
-  for (let o = 0; o < img.length; o += SECTOR) {
-    const s = img.subarray(o, o + SECTOR);
-    if (!s.every((x) => x === 0xff)) sectors[o.toString(16)] = b64(s);
-  }
-  return { name: 'firmware', addr, len: img.length, sha256: await sha256hex(img), sectors };
-}
-
-// The firmware's start is gone once the tool is on, but the rest is still there: it must match the
-// file, which proves the file is this radio's (and read right). Compares from `from` (past the tool).
-export async function checkFirmwareOnChip(m, fw, from) {
-  const img = regionData(fw);
-  const start = Math.ceil(from / SECTOR) * SECTOR;
-  if (start >= fw.addr + fw.len) return false;   // nothing left to compare
-  const have = await m.read('i', start, fw.addr + fw.len - start);
-  const want = img.subarray(start - fw.addr);
-  for (let i = 0; i < want.length; i++) if (want[i] !== have[i]) return 'differs';
-  return true;
-}
-
-// nrfutil's CRC-16 (dfu/crc16.py), for the init packet
-export function crc16(u8) {
-  let crc = 0xffff;
-  for (const x of u8) {
-    crc = ((crc >> 8) & 0xff) | ((crc << 8) & 0xff00);
-    crc ^= x;
-    crc ^= (crc & 0xff) >> 4;
-    crc ^= (crc << 12) & 0xffff;
-    crc ^= ((crc & 0xff) << 5) & 0xffff;
-  }
-  return crc;
-}
-
-// A legacy-DFU init packet like nrfutil --sd-req 0xFFFE: any SoftDevice (the one on the radio is the
-// one this firmware ran on)
-export function initPacket(bin) {
-  const c = crc16(bin);
-  return new Uint8Array([0x52, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00, 0xfe, 0xff, c & 0xff, c >> 8]);
-}
-export const dfuManifest = () => JSON.stringify({ manifest: { application: { bin_file: 'firmware.bin', dat_file: 'firmware.dat' }, dfu_version: 0.5 } });
