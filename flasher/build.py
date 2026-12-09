@@ -75,12 +75,14 @@ CORNER_LINKS = ('<div class="fc-corner"><a href="/">fluxcore.party</a>'
 # per browser under its key; change a key to show that one to everyone again.
 POPUPS = [
     # littlefs 2 (MeshCore beala/main, Dec 2026): the first boot moves everything over, but there's no way back
-    ("fc-fs2", "fc-fs2-popup-2", "fc-modal-warn", "STOP! Back up your config",
-     """<p>This build upgrades the file system on your radio. On its first start it moves your key, settings,
-channels and contacts over by itself, but back up first: when you press Flash, choose <b>Back up, then flash</b>.
-It saves everything on the radio to a file, and <b>Restore a backup</b> puts it back.</p>""",
+    ("fc-fs2", "fc-fs2-popup-3", "fc-modal-warn", "This build upgrades the file system",
+     """<p>On its first start it moves your key, settings, channels and contacts over by itself. To be safe,
+<b>back up when you flash</b>: after you press Flash, the flasher offers <b>Back up, then flash</b>. Take it. It
+saves the radio's data to a file, and <b>Restore a backup</b> puts it back.</p>
+<p>If the firmware on your radio now can export its configuration (the MeshCore or Meshtastic app can), you may
+want to do that too.</p>""",
      "",
-     "I've backed up"),
+     "Got it"),
     # Pairing changed (nRF52 boards need 5 taps on the button first)
     ("fc-pairing", "fc-pairing-popup-1", "", "To pair, you must tap the button 5 times",
      """<p>New in this firmware: a phone can only pair with the radio in the 60 seconds after you tap its button
