@@ -75,9 +75,10 @@ CORNER_LINKS = ('<div class="fc-corner"><a href="/">fluxcore.party</a>'
 # per browser under its key; change a key to show that one to everyone again.
 POPUPS = [
     # littlefs 2 (MeshCore beala/main, Dec 2026): the first boot moves everything over, but there's no way back
-    ("fc-fs2", "fc-fs2-popup-1", "fc-modal-warn", "STOP! Back up your config",
+    ("fc-fs2", "fc-fs2-popup-2", "fc-modal-warn", "STOP! Back up your config",
      """<p>This build upgrades the file system on your radio. On its first start it moves your key, settings,
-channels and contacts over by itself, but back up your config from the MeshCore app before you flash.</p>""",
+channels and contacts over by itself, but back up first: when you press Flash, choose <b>Back up, then flash</b>.
+It saves everything on the radio to a file, and <b>Restore a backup</b> puts it back.</p>""",
      "",
      "I've backed up"),
     # Pairing changed (nRF52 boards need 5 taps on the button first)
@@ -141,7 +142,8 @@ def theme(page):
         if old not in page:
             print(f"WARNING: flasher page changed, theme step skipped: {old}")
         page = page.replace(old, new, 1)
-    return page.replace("</body>", CORNER_LINKS + popups_html() + "</body>", 1)
+    return page.replace("</body>", CORNER_LINKS + popups_html()
+                        + f'<script type="module" src="{BASE}/js/fcbackup.js"></script>' + "</body>", 1)
 
 
 # The flasher's own words for the firmware it flashes: fluxcore here (links to MeshCore's tools and PRs stay)
@@ -185,6 +187,13 @@ ROUTER_PATCHES = [
 ]
 APP_PATCHES = [
     ("if(currentVersion.value?.customFile) return '/';", f"if(currentVersion.value?.customFile) return '{BASE}/';"),
+    # The backup (theme/fcbackup.js) runs between picking the port and writing the firmware, and hands
+    # back the bootloader's port, which can be a new one after the backup tool restarted the radio
+    ("""          const dfu = flashing.instance = new Dfu(port);
+          await flashNrf52(dfu, data, onProgress);""",
+     """          const usePort = window.fcBackup ? await window.fcBackup.beforeFlash(port, selected.device) : port;
+          const dfu = flashing.instance = new Dfu(usePort);
+          await flashNrf52(dfu, data, onProgress);"""),
 ]
 
 
@@ -259,6 +268,8 @@ def main(flasher_dir, out_dir, preview=False):
     page = theme(page)
     index.write_text(page)
     shutil.copy(HERE / "theme" / "fluxcore.css", out / "css" / "fluxcore.css")
+    for js in ("fcbackup.js", "fcmaint-core.js"):   # the backup before flashing, and restore
+        shutil.copy(HERE / "theme" / js, out / "js" / js)
     # The flasher keeps its state in the URL path (/flash/device/role/version). There are no files at
     # those paths: worker.js serves /flash/index.html for them.
     # The release list and catalog are fetched by script, and a host may let browsers cache them for
@@ -368,6 +379,25 @@ def main(flasher_dir, out_dir, preview=False):
                             "notes": notes, "files": files})
 
     (out / "releases").write_text(json.dumps(catalog))
+
+    # The backup tool (MeshCore examples/maint_tool), one per board, from the newest release that has it.
+    # Not in the catalog, so it's never offered as firmware: fcbackup.js finds it through maint/index.json.
+    maint_dir = out / "maint"
+    maint_dir.mkdir(exist_ok=True)
+    index = {"_boards": {}}
+    for device, (env, board) in settings.get("maint", {}).items():
+        for r in releases:
+            asset = next((a for a in r["assets"] if re.fullmatch(rf"{re.escape(env)}-.*\.zip", a["name"])), None)
+            if asset:
+                if not preview:
+                    (maint_dir / f"{env}.zip").write_bytes(fetch(asset["browser_download_url"]))
+                index[device] = f"{BASE}/maint/{env}.zip" if not preview else f"{BASE}/fw/{r['tag_name']}/{asset['name']}"   # worker.js fetches it in preview
+                index["_boards"][board] = device
+                print(f"maint    {env}: {r['tag_name']}")
+                break
+        else:
+            print(f"WARNING: no backup tool for {device} in any release")
+    (maint_dir / "index.json").write_text(json.dumps(index, indent=1))
 
     # 5. Docs page
     docs = site / "docs"

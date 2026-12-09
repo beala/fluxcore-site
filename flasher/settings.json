@@ -73,5 +73,35 @@
         }
       ]
     }
-  ]
+  ],
+  "maint": {
+    "Heltec Mesh Node T1": [
+      "Heltec_t1_maint",
+      "Heltec T1"
+    ],
+    "Seeed Studio SenseCAP MeshTracker X1": [
+      "MeshTracker_X1_maint",
+      "MeshTracker X1"
+    ],
+    "AB Labs XIAO nRF52 LR2021": [
+      "AB_Xiao_nrf52_LR2021_maint",
+      "AB Labs XIAO LR2021"
+    ],
+    "AB Labs WisBlock NiceRF LR2021": [
+      "ab_labs_wisblock_nicerf_LoRa2021F33-2G4_maint",
+      "AB Labs WisBlock NiceRF"
+    ],
+    "RAK WisMesh Tag": [
+      "RAK_WisMesh_Tag_maint",
+      "RAK WisMesh Tag"
+    ],
+    "Seeed Studio SenseCAP T1000-E": [
+      "t1000e_maint",
+      "T1000-E"
+    ],
+    "RAK WisMesh 1W Booster (3401 + 13302)": [
+      "RAK_3401_maint",
+      "RAK3401"
+    ]
+  }
 }
