@@ -182,8 +182,8 @@ radio.</p>
     if (m) await m.close();
     log('Failed: ' + e.message);
     await show('Backup failed', `<p>${escapeHtml(e.message)}</p>
-<p>The radio's data wasn't changed. Try again, or flash without a backup. If the backup tool is still on the
-radio, flashing replaces it.</p>`, [['OK', true, true]]);
+<p>The radio's data wasn't changed. Press the radio's reset button, then try again or flash without a backup. If
+the backup tool is still on the radio, flashing replaces it.</p>`, [['OK', true, true]]);
     hide();
     throw new Error('Backup failed: ' + e.message);
   }
