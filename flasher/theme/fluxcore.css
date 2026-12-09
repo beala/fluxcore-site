@@ -132,3 +132,5 @@ body.fluxcore #app .list img { filter: grayscale(1) sepia(1) hue-rotate(65deg) s
 .fc-backup-log { max-height: 160px; overflow-y: auto; margin: 8px 0 0; color: #8fbd87; font-size: 12px; white-space: pre-wrap; }
 .fc-backup-log:empty { display: none; }
 .fc-modal-actions button.fc-primary { background: #3dff6e; color: #031003; border-color: #3dff6e; }
+.fc-backup .fc-check { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 13px; color: #8fbd87; cursor: pointer; }
+.fc-backup .fc-check input { margin-top: 3px; accent-color: #3dff6e; }
