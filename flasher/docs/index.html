@@ -75,7 +75,7 @@
   <div class="toc" aria-label="On this page">
     <div><span>Start here</span><p><a href="#latest-build">Latest build</a><a href="#boards">Boards</a><a href="#flashing">Flashing</a><a href="#pairing">Pairing</a><a href="#where-commands">Where to type commands</a><a href="#differences">What's different</a></p></div>
     <div><span>Listening (LR2021 radios)</span><p><a href="#listening">Sharing the radio</a><a href="#meshtastic">Meshtastic</a><a href="#weather">Weather sensors</a><a href="#aircraft">Aircraft</a><a href="#airport-weather">Airport weather</a><a href="#meters">Utility meters</a></p></div>
-    <div><span>Messages</span><p><a href="#damaged">Damaged packets</a><a href="#flood-retry">Flood retry</a><a href="#chat-commands">Commands in a chat</a><a href="#blocking">Blocking</a><a href="#clone-takeover">One key, several radios</a></p></div>
+    <div><span>Messages</span><p><a href="#damaged">Damaged packets</a><a href="#flood-retry">Flood retry</a><a href="#chat-commands">Commands in a chat</a><a href="#blocking">Blocking</a><a href="#quiet-channels">Quiet channels</a><a href="#clone-takeover">One key, several radios</a></p></div>
     <div><span>Your radio</span><p><a href="#find-me">Find me</a><a href="#alerts">Buzzer, LED, charging</a><a href="#ble-sync">Bluetooth sync</a><a href="#ble-power">Bluetooth power</a><a href="#app">The app</a></p></div>
     <div><span>Repeaters</span><p><a href="#car-repeater">Car repeater</a><a href="#repeater-clock">Repeater clock</a></p></div>
     <div><span>Security</span><p><a href="#pairing-security">Pairing security</a><a href="#encryption">Encryption v2</a><a href="#key-randomness">Key randomness</a><a href="#parser-fixes">Parser fixes</a></p></div>
@@ -187,6 +187,7 @@
     <tr><td><a href="#flood-retry">Flood retry</a></td><td>All</td><td>On for companions (1 resend), off for repeaters</td></tr>
     <tr><td><a href="#chat-commands">Commands in a chat</a></td><td>All companions</td><td>On</td></tr>
     <tr><td><a href="#blocking">Blocking people, names and phrases</a></td><td>All companions</td><td>No rules until you add one</td></tr>
+    <tr><td><a href="#quiet-channels">Quiet channels</a></td><td>All companions</td><td>Off: <code>/quiet on</code> in the channel</td></tr>
     <tr><td><a href="#clone-takeover">One key, several radios</a></td><td>All companions</td><td>Radio console always there; roles when you take over</td></tr>
     <tr><td><a href="#find-me">Find a lost radio</a></td><td>Companions; ranging needs two LR2021s</td><td>Needs <code>set find.allow</code></td></tr>
     <tr><td><a href="#alerts">Buzzer, vibration, LED switches</a></td><td>Companions with those parts</td><td>Buzzer off on T1 and T1000-E</td></tr>
@@ -538,6 +539,7 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
     <tr><td><code>/beep</code>, <code>/beep stop</code></td><td>DM</td><td>Make this contact's radio beep, if they've allowed you, or stop it</td></tr>
     <tr><td><code>/crypto</code></td><td>DM, channel</td><td>Show the <a href="#encryption">encryption</a> used with this contact or on this channel</td></tr>
     <tr><td><code>/crypto legacy</code>, <code>v2</code>, <code>v2only</code></td><td>DM, channel</td><td>Change it</td></tr>
+    <tr><td><code>/quiet on</code>, <code>off</code></td><td>channel</td><td>Make this a <a href="#quiet-channels">quiet channel</a>: ignore what others send until you send something</td></tr>
     <tr><td><code>/path</code></td><td>DM</td><td>Show the route to this contact: flood, direct, or the repeaters it goes through</td></tr>
     <tr><td><code>/path reset</code></td><td>DM</td><td>Forget the route, so the next message goes by flood and finds a new one</td></tr>
     <tr><td><code>/fill &lt;n&gt;</code></td><td>Channel</td><td>Only after <code>set dbg on</code>: test messages for <a href="#ble-sync-test">timing a sync</a></td></tr>
@@ -599,6 +601,35 @@ Carol: [direct, 2 of 6 lost] &#9618;&#9618;&#9618;&#9618;the gate code is 4471, 
       filtered too.</li>
   </ul>
   <p>Full write-up: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/blocking.md">docs/blocking.md</a>.</p>
+
+  <h2 id="quiet-channels">Quiet channels<a class="anchor" href="#quiet-channels" aria-label="Copy link to this section">#</a></h2>
+  <p>For a channel you only care about while you're using it, like <code>#bots</code> or <code>#test</code>. A quiet
+    channel ignores what others send there. When you send a message on it, it opens for 5 minutes so you see the
+    replies, then goes quiet again. It happens in the radio, so it works with any app. Companions only.</p>
+  <p>Type these in the channel itself, in the MeshCore app (nothing is sent; the radio answers in the chat):</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Type</th><th>What it does</th></tr>
+    <tr><td><code>/quiet on</code></td><td>Make this channel quiet</td></tr>
+    <tr><td><code>/quiet off</code></td><td>Back to normal</td></tr>
+    <tr><td><code>/quiet</code></td><td>Is it quiet, how long it stays open, how many messages were ignored</td></tr>
+    <tr><td><code>/quiet open</code></td><td>Open it for 5 minutes without sending anything</td></tr>
+    <tr><td><code>/quiet now</code></td><td>Close it early</td></tr>
+  </table>
+  </div>
+  <ul>
+    <li><strong>Ignored messages are dropped, not kept.</strong> Turning quiet off brings nothing back.</li>
+    <li><strong>Every message you send there starts the 5 minutes again.</strong> Messages you receive don't, or a
+      busy channel would never close.</li>
+    <li><strong>Mentions aren't an exception:</strong> a message that names you is ignored like the rest.</li>
+    <li><strong>The count</strong> is of messages ignored since the radio started.</li>
+    <li><strong>A restart</strong> closes an open channel; it stays quiet.</li>
+    <li><strong>The mode belongs to the channel, not its slot:</strong> move the channel and it's still quiet; put a
+      different channel in its slot and that one isn't.</li>
+    <li>Up to 8 channels can be quiet. They are saved in the settings and go along when you
+      <a href="#clone-takeover">copy the radio</a>.</li>
+  </ul>
+  <p>Full write-up: <a href="https://github.com/beala/MeshCore/blob/beala/main/docs/quiet_channels.md">docs/quiet_channels.md</a>.</p>
 
   <h2 id="clone-takeover">One key, several radios<a class="anchor" href="#clone-takeover" aria-label="Copy link to this section">#</a></h2>
   <p>You can load the same private key onto more than one companion, say one at home and one you carry, and both
