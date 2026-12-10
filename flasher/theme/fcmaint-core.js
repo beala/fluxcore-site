@@ -110,7 +110,8 @@ export class Maint {
 export async function backup(m, log = () => {}, progress = () => {}) {
   const info = await m.info();
   if (info.qspi_expected && !info.regions.some((r) => r.s === 'q')) {
-    throw new Error('the external flash chip didn\'t answer, so its contacts and channels can\'t be copied');
+    throw new Error('the external flash chip didn\'t answer' + (info.qspi_id ? ` (id ${info.qspi_id})` : '') +
+      ', so its contacts and channels can\'t be copied');
   }
   const total = info.regions.reduce((n, r) => n + r.len, 0);
   let base = 0;

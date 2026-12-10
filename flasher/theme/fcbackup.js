@@ -160,6 +160,14 @@ backup</b> puts the data back.</p>
       [['Back up, then flash', 'backup', true], ['Flash without a backup', 'skip'], ['Cancel', 'cancel']]);
     if (choice === 'cancel') { hide(); throw new Error('Cancelled before anything was written.'); }
     if (choice === 'skip') { hide(); return port; }
+  } else {
+    // The backup tool is still on the radio, from a backup that stopped or failed
+    const choice = await show('Back up first?',
+      `<p>The backup tool is still on this radio, from a backup that didn't finish. Try the backup again, or flash
+without one.</p>`,
+      [['Back up, then flash', 'backup', true], ['Flash without a backup', 'skip'], ['Cancel', 'cancel']]);
+    if (choice === 'cancel') { hide(); throw new Error('Cancelled before anything was written.'); }
+    if (choice === 'skip') return leaveMaint(port, bootInfo, false);
   }
 
   busy('Backing up', '<p>Keep the radio plugged in.</p>');
@@ -182,11 +190,37 @@ radio.</p>
   } catch (e) {
     if (m) await m.close();
     log('Failed: ' + e.message);
-    await show('Backup failed', `<p>${escapeHtml(e.message)}</p>
+    // The backup tool still answers: the radio can go on to be flashed without a backup from here
+    const toolUp = m && await probeMaint(maintPort);
+    if (toolUp) {
+      const skip = await show('Backup failed', `<p>${escapeHtml(e.message)}</p>
+<p>The radio's data wasn't changed. You can flash without a backup now, or stop here. If you stop, the backup tool
+stays on the radio until you flash it.</p>`, [['Flash without a backup', true], ['Stop', false, true]]);
+      if (skip) return leaveMaint(maintPort, bootInfo, !already);
+    } else {
+      await show('Backup failed', `<p>${escapeHtml(e.message)}</p>
 <p>The radio's data wasn't changed. Press the radio's reset button, then try again or flash without a backup. If
 the backup tool is still on the radio, flashing replaces it.</p>`, [['OK', true, true]]);
+    }
     hide();
     throw new Error('Backup failed: ' + e.message);
+  }
+}
+
+// From the backup tool straight to flashing, with no backup: the tool restarts the radio into its
+// update mode and the flash goes on with that port
+async function leaveMaint(maintPort, bootInfo, sameProduct) {
+  busy('Flashing without a backup', '<p>Keep the radio plugged in.</p>');
+  try {
+    const m = await openMaint(maintPort);
+    const bootPort = await toBootloader(m, maintPort, bootInfo, sameProduct);
+    hide();
+    return bootPort;
+  } catch (e) {
+    await show('Couldn\'t restart the radio', `<p>${escapeHtml(e.message)}</p>
+<p>Press <b>Enter DFU mode</b> on this page, then flash again.</p>`, [['OK', true, true]]);
+    hide();
+    throw new Error('Flash stopped: ' + e.message);
   }
 }
 

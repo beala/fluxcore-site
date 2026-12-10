@@ -200,6 +200,45 @@ APP_PATCHES = [
 ]
 
 
+# The update protocol (Nordic's HCI transport) expects a packet to be sent again when no answer comes:
+# the bootloader drops a packet it already has and answers as before. Upstream sends each packet once,
+# so one lost packet or answer fails the flash and leaves the bootloader out of step until it restarts.
+# This sends a packet up to 3 times. A send that got no answer puts the packet counter and the last
+# answer back first (upstream's getAck resets the counter when it fails).
+DFU_PATCHES = [
+    ("""    const writer = this.port.writable.getWriter();
+    try {
+      await writer.write(pkt.data);
+      console.debug("Sent packet:", pkt.data.length);
+    } finally {
+      writer.releaseLock();
+    }
+
+    await this.getAck(); // Wait for ACK after sending
+""",
+     """    for (let attempt = 1; ; attempt++) {
+      const seq = HciPacket.sequenceNumber, last = this.lastAck;
+      const writer = this.port.writable.getWriter();
+      try {
+        await writer.write(pkt.data);
+        console.debug("Sent packet:", pkt.data.length);
+      } finally {
+        writer.releaseLock();
+      }
+      try {
+        await this.getAck(); // Wait for ACK after sending
+        return;
+      } catch (e) {
+        if (attempt >= 3 || !/Read timeout/.test(String(e && e.message))) throw e;
+        HciPacket.sequenceNumber = seq;
+        this.lastAck = last;
+        console.log(`No answer from the radio: sending the packet again (try ${attempt + 1} of 3)`);
+      }
+    }
+"""),
+]
+
+
 def patch(path, patches):
     code = path.read_text()
     for old, new in patches:
@@ -215,6 +254,7 @@ def move_under_base(flasher):
         f.write_text(ROOT_PATH.sub(lambda m: f"{m.group(1)}{BASE}/{m.group(2)}", f.read_text()))
     patch(flasher / "js" / "router.js", ROUTER_PATCHES)
     patch(flasher / "js" / "app.js", APP_PATCHES)
+    patch(flasher / "lib" / "dfu.js", DFU_PATCHES)
 
 
 def latest_build_html(release):
