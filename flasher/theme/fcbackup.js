@@ -154,7 +154,8 @@ async function beforeFlash(port, device) {
   if (!already) {
     const choice = await show('Back up first?',
       `<p>The flasher can save this radio's data to a file before flashing: its private key, settings, channels,
-contacts and Bluetooth pairings. If anything goes wrong, <b>Restore a backup</b> puts it all back.</p>
+contacts and Bluetooth pairings. It doesn't save the firmware itself. If anything goes wrong, <b>Restore a
+backup</b> puts the data back.</p>
 <p>This takes about a minute. While it runs, a small backup tool temporarily replaces the radio's firmware.</p>`,
       [['Back up, then flash', 'backup', true], ['Flash without a backup', 'skip'], ['Cancel', 'cancel']]);
     if (choice === 'cancel') { hide(); throw new Error('Cancelled before anything was written.'); }
@@ -205,8 +206,9 @@ async function restore(given) {
   catch (e) { await show('Can\'t use this file', `<p>${escapeHtml(e.message)}</p>`, [['OK', true, true]]); hide(); return; }
 
   const go = await show('Restore a backup', `<p>Backup of a <b>${escapeHtml(b.board)}</b>, made ${escapeHtml(b.created.slice(0, 16).replace('T', ' '))} UTC.</p>
-<p>This writes the backup's data to the radio: its key, settings, channels, contacts and pairings. Then you flash
-firmware as usual.</p>
+<p>This writes the backup's data to the radio: its key, settings, channels, contacts and pairings.</p>
+<p>A backup holds no firmware, so you install firmware afterwards: fluxcore from this page, or the firmware the
+radio ran before from that firmware's own flasher.</p>
 <p>First press <b>Enter DFU mode</b> on this page, then choose the radio's port.</p>`,
     [['Choose the port', true, true], ['Cancel', false]]);
   if (!go) { hide(); return; }
@@ -236,12 +238,15 @@ firmware as usual.</p>
     await m.close();
     m = null;
     restoredJust = true;
-    const other = core.madeByFluxcore(b) ? '' : `<p><b>This backup doesn't seem to be from fluxcore.</b> If the radio
-ran Meshtastic or other firmware, install that firmware with its own flasher: fluxcore can't read its settings.
-Backups from upstream MeshCore work with fluxcore.</p>`;
+    const other = core.madeByFluxcore(b) ? '' : `<p><b>This backup doesn't seem to be from fluxcore.</b> fluxcore
+reads data from upstream MeshCore, but not from Meshtastic or other firmware: for those, install the firmware
+the backup came from.</p>`;
     await show('Restored', `<p>The backup was written to the radio and checked.</p>${other}
-<p>The radio has no firmware right now. Pick a firmware, press <b>Flash</b> and choose the radio's port. It may
-show under a new name.</p>`, [['OK', true, true]]);
+<p>The radio has its data back but no firmware. Install one now:</p>
+<p><b>fluxcore:</b> pick a firmware on this page, press <b>Flash</b> and choose the radio's port. It may show under
+a new name.</p>
+<p><b>Other firmware</b> (Meshtastic, upstream MeshCore): close this page and use that firmware's own flasher, the
+same way you first installed it.</p>`, [['OK', true, true]]);
     hide();
   } catch (e) {
     if (m) await m.close();

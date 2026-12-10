@@ -119,11 +119,19 @@
     radio's data to a file in your downloads: its private key, settings, channels, contacts and Bluetooth pairings.
     It works whatever firmware the radio runs, including upstream MeshCore and Meshtastic. It takes about a minute,
     during which a small backup tool temporarily replaces the radio's firmware.</p>
-  <p>To put a backup back, click <strong>Restore a backup</strong> next to the Docs link, choose the file, press
-    <strong>Enter DFU mode</strong> and choose the radio's port. Then flash firmware as usual.</p>
-  <p>The backup holds data, not firmware. If the radio ran Meshtastic or other firmware, restore the backup, then
-    install that firmware with its own flasher: fluxcore can't read its settings. The flasher warns you when a backup
-    doesn't seem to be from fluxcore. Backups from upstream MeshCore work with fluxcore.</p>
+  <p><strong>The backup holds the radio's data, not its firmware.</strong> A restore puts the data back and leaves
+    the radio with no firmware, so you install one afterwards.</p>
+  <p>To put a backup back:</p>
+  <ol>
+    <li>Click <strong>Restore a backup</strong> next to the Docs link and choose the file.</li>
+    <li>Press <strong>Enter DFU mode</strong> and choose the radio's port. The flasher writes the data and checks
+      it.</li>
+    <li>Install firmware. For fluxcore, pick one here and press <strong>Flash</strong>. For other firmware, such as
+      Meshtastic or upstream MeshCore, use that firmware's own flasher, the same way you first installed it.</li>
+  </ol>
+  <p>fluxcore reads data from upstream MeshCore, so such a backup works with either. It can't read Meshtastic's or
+    other firmware's data: restore those backups only to go back to that firmware. The flasher warns you when a
+    backup doesn't seem to be from fluxcore.</p>
   <p><strong>Keep the file private.</strong> It contains the radio's private key: anyone who has it can pretend to be
     your radio.</p>
 
